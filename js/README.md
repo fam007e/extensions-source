@@ -58,6 +58,15 @@ body)` (JSON responses are auto-parsed, errors come back as `{error: ...}`),
 resolution — resolve relative hrefs against `baseUrl` yourself), and
 `console.log`.
 
+Declare the globals your file references (app globals plus any template
+function) in a `/* global ... */` comment after the header — the built
+`apk/<pkg>.js` is self-contained, but static analyzers otherwise flag them
+as undefined:
+
+```js
+/* global Network, Html, madaraTemplate */
+```
+
 ### Optional: advanced filters (mihonQT)
 
 An extension may expose `getFilterList()` returning an array of filter
