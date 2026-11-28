@@ -2,8 +2,8 @@
  * MihonQT Extension
  * name: WeebCentral
  * pkg: en.weebcentral
- * version: 1.6.27
- * code: 27
+ * version: 1.6.28
+ * code: 28
  * nsfw: 1
  */
 
@@ -41,8 +41,42 @@ var source = {
     return this._parseMangaList(html);
   },
 
-  getSearchManga: function (query) {
-    var url = this.baseUrl + "/search/data?text=" + encodeURIComponent(query) + "&sort=Best%20Match&order=Ascending&official=Any&display_mode=Full%20Display&limit=32&offset=0";
+  getSearchManga: function (query, page, filters) {
+    page = page || 1;
+    var offset = (page - 1) * 32;
+
+    // Advanced filters (optional third argument; the app sends the same
+    // array getFilterList() returned, values filled in). Values are the
+    // site's own search vocabulary — verified against /search/data and the
+    // Kotlin WeebCentral extension's Filters.kt:
+    //   sort   : Best Match | Alphabet | Popularity | Subscribers |
+    //            Recently Added | Latest Updates   (anything else 307s)
+    //   order  : Ascending | Descending
+    //   status : included_status=Ongoing|Complete|Hiatus|Canceled (filters!)
+    //   official: Any | True | False
+    var sorts = ["Best Match", "Alphabet", "Popularity", "Subscribers", "Recently Added", "Latest Updates"];
+    var sort = "Best Match";
+    var order = "Ascending";
+    var status = "";
+    var official = "Any";
+    if (filters) {
+      var pick = function (idx, allowed, fallback) {
+        var v = filters[idx] ? filters[idx].value : null;
+        if (typeof v !== "number" || v < 0 || v >= allowed.length) return fallback;
+        return allowed[v];
+      };
+      sort = pick(0, sorts, sort);
+      order = pick(1, ["Descending", "Ascending"], order);
+      status = pick(2, ["", "Ongoing", "Complete", "Hiatus", "Canceled"], status);
+      official = pick(3, ["Any", "True", "False"], official);
+    }
+
+    var url = this.baseUrl + "/search/data?text=" + encodeURIComponent(query) +
+      "&sort=" + encodeURIComponent(sort) +
+      "&order=" + encodeURIComponent(order) +
+      "&official=" + encodeURIComponent(official) +
+      (status ? "&included_status=" + encodeURIComponent(status) : "") +
+      "&display_mode=Full%20Display&limit=32&offset=" + offset;
     console.log("WeebCentral: Searching " + url);
     var html = Network.get(url);
     if (!html) {
@@ -50,6 +84,16 @@ var source = {
       return [];
     }
     return this._parseMangaList(html);
+  },
+
+  // Indices must stay in sync with getSearchManga above.
+  getFilterList: function () {
+    return [
+      { type: "select",   name: "Sort", values: ["Best Match", "Alphabet", "Popularity", "Subscribers", "Recently Added", "Latest Updates"], default: 0 },
+      { type: "select",   name: "Order", values: ["Descending", "Ascending"], default: 0 },
+      { type: "select",   name: "Status", values: ["Any", "Ongoing", "Complete", "Hiatus", "Canceled"], default: 0 },
+      { type: "select",   name: "Official Translation", values: ["Any", "True", "False"], default: 0 }
+    ];
   },
 
   _parseMangaList: function (html) {
