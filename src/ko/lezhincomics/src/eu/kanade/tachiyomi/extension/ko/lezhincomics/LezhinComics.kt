@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.ko.lezhincomics
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
 import eu.kanade.tachiyomi.source.ConfigurableSource
@@ -279,8 +280,14 @@ abstract class LezhinComics :
             ?: throw IOException("이미지를 불러오지 못했습니다")
         val page = Unshuffler.unshuffle(shuffled, seed)
         shuffled.recycle()
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
         val buffer = Buffer()
-        page.compress(Bitmap.CompressFormat.WEBP, 90, buffer.outputStream())
+        page.compress(format, 90, buffer.outputStream())
         page.recycle()
         return response.newBuilder().body(buffer.asResponseBody("image/webp".toMediaType())).build()
     }
