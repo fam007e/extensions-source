@@ -45,7 +45,7 @@ var source = {
 
     getPopularManga: function (page) { ... },
     getLatestUpdates: function (page) { ... },
-    getSearchManga: function (query) { ... },
+    getSearchManga: function (query, page, filters) { ... },
     getMangaDetails: function (id, url) { ... },
     getChapterList: function (id, url) { ... },
     getPageList: function (chapterId, url) { ... }
@@ -57,6 +57,33 @@ body)` (JSON responses are auto-parsed, errors come back as `{error: ...}`),
 `Html.parse(html).select(css)` (Gumbo + CSS selectors, no absolute-URL
 resolution — resolve relative hrefs against `baseUrl` yourself), and
 `console.log`.
+
+### Optional: advanced filters (mihonQT)
+
+An extension may expose `getFilterList()` returning an array of filter
+descriptors; the app then shows a Filters sheet in Browse and calls
+`getSearchManga(query, page, filters)` with the **same array back**,
+entry-for-entry, each input entry carrying a `"value"` field:
+
+```js
+getFilterList: function () {
+    return [
+        { type: "header",   name: "Content" },
+        { type: "select",   name: "Status", values: ["Any", "Ongoing", "Completed"], default: 0 },
+        { type: "checkbox", name: "English only", default: false },
+        { type: "tristate", name: "Tag", default: 0 },   // 0 ignore / 1 include / 2 exclude
+        { type: "text",     name: "Author" },
+        { type: "sort",     name: "Sort by", values: ["Relevance", "Latest"] }
+    ];
+}
+// values: text = string, select = int index, checkbox = bool,
+//         tristate = int, sort = { index, ascending }
+// { type: "separator" } and { type: "group", name, filters: [...] } (flattened
+// by the app) are also supported. Omit getFilterList() entirely for sources
+// without filters — the sheet stays hidden.
+```
+
+Read filter values **by index** (the array layout is yours): `filters[1].value`.
 
 Return shapes: manga arrays of `{url, title, thumbnail_url, ...}`
 (`status`: 0 unknown / 1 ongoing / 2 completed / 5 cancelled / 6 hiatus),
