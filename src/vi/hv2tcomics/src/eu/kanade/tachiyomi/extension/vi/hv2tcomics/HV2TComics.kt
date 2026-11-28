@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension.vi.hv2tcomics
 
 import android.graphics.Bitmap
+import android.os.Build
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -78,8 +79,14 @@ abstract class HV2TComics : KeiSource() {
 
         val bytes = response.body.use { it.bytes() }
         val webp = runCatching {
+            val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Bitmap.CompressFormat.WEBP_LOSSY
+            } else {
+                @Suppress("DEPRECATION")
+                Bitmap.CompressFormat.WEBP
+            }
             ByteArrayOutputStream().also {
-                ImageDecoder.decode(bytes).compress(Bitmap.CompressFormat.WEBP, 90, it)
+                ImageDecoder.decode(bytes).compress(format, 90, it)
             }.toByteArray()
         }.getOrNull()
 

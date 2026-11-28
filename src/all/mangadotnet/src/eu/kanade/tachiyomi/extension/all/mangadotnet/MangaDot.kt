@@ -338,7 +338,7 @@ abstract class MangaDot :
     override val supportsFilterFetching get() = true
 
     @Serializable
-    private data class FilterDataDto(
+    private class FilterDataDto(
         val genres: List<String>? = null,
         val tags: List<String>? = null,
     )

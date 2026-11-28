@@ -9,7 +9,7 @@ import java.util.Locale
 const val SORT_RECENT = 0
 const val SORT_VISITS = 1
 
-private val TITLE_COLLATOR: Collator = Collator.getInstance(Locale("es"))
+private val TITLE_COLLATOR: Collator = Collator.getInstance(Locale.forLanguageTag("es"))
 
 fun getFilters(data: Map<String, List<Pair<String, String>>>?): FilterList = FilterList(
     listOf(SortFilter()) + AttributeFilter.entries.mapNotNull { attribute ->

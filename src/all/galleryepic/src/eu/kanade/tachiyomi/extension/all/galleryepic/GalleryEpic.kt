@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.galleryepic
 
 import android.graphics.Bitmap
+import android.os.Build
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -258,8 +259,14 @@ abstract class GalleryEpic : KeiSource() {
 
         val bitmap = ImageDecoder.decode(response.body.bytes())
 
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
         val buffer = Buffer()
-        bitmap.compress(Bitmap.CompressFormat.WEBP, 90, buffer.outputStream())
+        bitmap.compress(format, 90, buffer.outputStream())
         bitmap.recycle()
 
         response.newBuilder().body(buffer.asResponseBody("image/webp".toMediaType())).build()
