@@ -2,8 +2,8 @@
  * MihonQT Extension
  * name: MangaDex
  * pkg: all.mangadex
- * version: 1.6.5
- * code: 7
+ * version: 1.7.0
+ * code: 8
  * nsfw: 1
  * lang: all
  */
@@ -142,8 +142,52 @@ var source = {
         });
     },
 
-    getSearchManga: function (query) {
-        return this._mangaList({ "title": encodeURIComponent(query || "") });
+    getSearchManga: function (query, page, filters) {
+        page = page || 1;
+        var offset = (page - 1) * 20;
+        var params = { "title": encodeURIComponent(query || ""), "offset": offset };
+
+        // Advanced filters (optional third argument; the app sends the same
+        // array getFilterList() returned, values filled in). Read by index:
+        // 1 = Status select, 2 = English-translations checkbox, 3 = Sort.
+        if (filters) {
+            var statusIdx = filters[1] ? (filters[1].value | 0) : 0;
+            var statuses = [null, "ongoing", "completed", "cancelled", "hiatus"];
+            if (statuses[statusIdx]) params["status[]"] = statuses[statusIdx];
+
+            if (filters[2] && filters[2].value === true) {
+                params["availableTranslatedLanguage[]"] = "en";
+            }
+
+            var sort = filters[3] ? filters[3].value : null;
+            var idx = sort ? (sort.index | 0) : 0;
+            var ascending = sort ? sort.ascending === true : false;
+            // 0 = Relevance (MD default when a title is given; no order param)
+            var order = [null,
+                { "order[latestUploadedChapter]": "desc" },  // Latest updates
+                { "order[title]": ascending ? "asc" : "desc" }, // Alphabetical
+                { "order[rating]": "desc" },                  // Rating
+                { "order[followedCount]": "desc" },           // Follows
+                { "order[createdAt]": "desc" }][idx];         // Newest
+            if (order) {
+                for (var k in order) params[k] = order[k];
+            }
+        }
+
+        return this._mangaList(params);
+    },
+
+    // Optional advanced filters (see js/README.md): the app shows a Filters
+    // sheet and calls getSearchManga(query, page, filters) with this same
+    // array, values filled in. Indices must stay in sync with getSearchManga.
+    getFilterList: function () {
+        return [
+            { type: "header",   name: "Content" },
+            { type: "select",   name: "Status", values: ["Any", "Ongoing", "Completed", "Cancelled", "Hiatus"], default: 0 },
+            { type: "checkbox", name: "English translations only", default: false },
+            { type: "sort",     name: "Sort by",
+              values: ["Relevance", "Latest updates", "Alphabetical", "Rating", "Follows", "Newest"] }
+        ];
     },
 
     getMangaDetails: function (id, url) {
