@@ -47,19 +47,21 @@ function keyoappv2Template(cfg) {
             if (!raw) return Date.now();
             var t = raw.trim().toLowerCase();
             var now = Date.now();
+            var second = 1000, minute = 60 * second, hour = 60 * minute;
+            var day = 24 * hour, week = 7 * day, month = 30 * day, year = 365 * day;
             if (t.indexOf("today") !== -1 || t.indexOf("now") === 0) return now;
-            if (t.indexOf("yesterday") !== -1) return now - 86400000;
+            if (t.indexOf("yesterday") !== -1) return now - day;
             var rel = t.match(/(a|one|\d+)\s*(\w+)\s+ago/);
             if (rel) {
                 var n = rel[1] === "a" || rel[1] === "one" ? 1 : parseInt(rel[1], 10);
                 var ms = {
-                    s: 1000, sec: 1000, second: 1000, seconds: 1000,
-                    m: 60000, min: 60000, mins: 60000, minute: 60000, minutes: 60000,
-                    h: 3600000, hr: 3600000, hrs: 3600000, hour: 3600000, hours: 3600000,
-                    d: 86400000, day: 86400000, days: 86400000,
-                    w: 604800000, wk: 604800000, wks: 604800000, week: 604800000, weeks: 604800000,
-                    mo: 2592000000, mos: 2592000000, month: 2592000000, months: 2592000000,
-                    y: 31536000000, yr: 31536000000, yrs: 31536000000, year: 31536000000, years: 31536000000
+                    s: second, sec: second, second: second, seconds: second,
+                    m: minute, min: minute, mins: minute, minute: minute, minutes: minute,
+                    h: hour, hr: hour, hrs: hour, hour: hour, hours: hour,
+                    d: day, day: day, days: day,
+                    w: week, wk: week, wks: week, week: week, weeks: week,
+                    mo: month, mos: month, month: month, months: month,
+                    y: year, yr: year, yrs: year, year: year, years: year
                 }[rel[2]];
                 if (n && ms) return now - n * ms;
             }
