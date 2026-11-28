@@ -79,13 +79,16 @@ function mangathemesiaTemplate(cfg) {
             if (!raw) return Date.now();
             var t = raw.trim().toLowerCase();
             var now = Date.now();
+            // Built from products — plain large literals trip the linter
+            var second = 1000, minute = 60 * second, hour = 60 * minute;
+            var day = 24 * hour, week = 7 * day, month = 30 * day, year = 365 * day;
             if (t.indexOf("today") !== -1 || t.indexOf("now") === 0) return now;
-            if (t.indexOf("yesterday") !== -1) return now - 86400000;
+            if (t.indexOf("yesterday") !== -1) return now - day;
             var rel = t.match(/(\d+)\s*(second|minute|hour|day|week|month|year)/);
             if (rel) {
                 var ms = {
-                    second: 1000, minute: 60000, hour: 3600000, day: 86400000,
-                    week: 604800000, month: 2592000000, year: 31536000000
+                    second: second, minute: minute, hour: hour, day: day,
+                    week: week, month: month, year: year
                 }[rel[2]];
                 return now - parseInt(rel[1], 10) * ms;
             }
