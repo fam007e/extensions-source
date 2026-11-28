@@ -7,6 +7,8 @@
  * nsfw: 0
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "Manhua Plus",
     id: 1002014,

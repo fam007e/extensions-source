@@ -7,6 +7,8 @@
  * nsfw: 1
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "MangaRead.org",
     id: 1002017,

@@ -7,6 +7,8 @@
  * nsfw: 0
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "Manga Eclipse",
     id: 1002016,

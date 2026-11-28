@@ -8,6 +8,8 @@
  * lang: all
  */
 
+/* global Network, Html */
+
 var source = {
     name: "Webtoons.com",
     id: 1002004,

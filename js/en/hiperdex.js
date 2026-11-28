@@ -7,6 +7,8 @@
  * nsfw: 1
  * template: hiper
  */
+/* global hiperTemplate */
+
 var source = hiperTemplate({
     name: "Hiperdex",
     id: 1002003,

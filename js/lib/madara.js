@@ -12,6 +12,8 @@
  * pages are used), no chapter-protector AES decryption (encrypted chapters
  * return an empty page list), no custom request headers.
  */
+
+/* global Network, Html */
 function madaraTemplate(cfg) {
     var T = {
         name: cfg.name,

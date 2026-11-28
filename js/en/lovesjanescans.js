@@ -7,6 +7,8 @@
  * nsfw: 0
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "Lovesjane Scans",
     id: 1002012,

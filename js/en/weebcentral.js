@@ -7,6 +7,8 @@
  * nsfw: 1
  */
 
+/* global Network, Html */
+
 var source = {
   name: "WeebCentral",
   id: 1234567, // Unique ID

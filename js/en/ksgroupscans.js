@@ -7,6 +7,8 @@
  * nsfw: 1
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "KSGroupScans",
     id: 1002010,

@@ -7,6 +7,8 @@
  * nsfw: 0
  * template: madara
  */
+/* global madaraTemplate */
+
 var source = madaraTemplate({
     name: "LHTranslation",
     id: 1002011,

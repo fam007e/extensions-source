@@ -8,6 +8,8 @@
  * lang: all
  */
 
+/* global Network */
+
 var source = {
     name: "MangaDex",
     id: 1002005,
