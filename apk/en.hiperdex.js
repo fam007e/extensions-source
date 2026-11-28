@@ -8,6 +8,8 @@
  * 401 -> fetch homepage -> retry path is approximated with the shared
  * cookie jar), no WebView fallback.
  */
+
+/* global Network */
 function hiperTemplate(cfg) {
     var T = {
         name: cfg.name,
@@ -354,6 +356,8 @@ function hiperTemplate(cfg) {
  * nsfw: 1
  * template: hiper
  */
+/* global hiperTemplate */
+
 var source = hiperTemplate({
     name: "Hiperdex",
     id: 1002003,
