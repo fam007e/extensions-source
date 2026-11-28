@@ -5,13 +5,13 @@ import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
-import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import keiyoushi.lib.i18n.Intl
 import keiyoushi.network.Fetch
 import keiyoushi.network.fetch
 import keiyoushi.network.get
 import keiyoushi.network.post
 import keiyoushi.source.KeiSource
+import keiyoushi.source.SMangaUpdate
 import keiyoushi.utils.MarkdownDescription
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.getStringOrNull
@@ -272,13 +272,15 @@ abstract class MadaraBase : KeiSource() {
 
     private suspend fun fetchMangaAjaxChapters(mangaPath: String): List<SChapter> = parseChapterList(client.post(chapterAjaxUrl(mangaPath), xhrHeaders, Fetch.XHR.from(mangaPath), FormBody.Builder().build()).asJsoup(), mangaPath)
 
+    protected open val chapterAjaxPaginatedParam = "t"
+
     private suspend fun fetchPaginatedChapters(mangaPath: String): List<SChapter> {
         val result = mutableListOf<SChapter>()
         var lastUrl: String? = null
         var page = 1
         while (true) {
             val response = client.post(
-                "${chapterAjaxUrl(mangaPath)}?t=$page",
+                "${chapterAjaxUrl(mangaPath)}?$chapterAjaxPaginatedParam=$page",
                 xhrHeaders,
                 Fetch.XHR.from(mangaPath),
                 FormBody.Builder().build(),

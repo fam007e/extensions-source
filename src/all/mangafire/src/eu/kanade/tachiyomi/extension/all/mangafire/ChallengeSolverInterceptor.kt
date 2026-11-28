@@ -11,7 +11,6 @@ import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.withLock
-import kotlin.getValue
 
 class ChallengeSolverInterceptor(
     getCookieJar: () -> CookieJar,
