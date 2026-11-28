@@ -2,8 +2,8 @@
  * MihonQT Extension
  * name: Hiperdex
  * pkg: en.hiperdex
- * version: 1.6.93
- * code: 96
+ * version: 1.6.94
+ * code: 97
  * nsfw: 1
  * template: hiper
  */

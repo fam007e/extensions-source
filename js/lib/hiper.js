@@ -155,8 +155,17 @@ function hiperTemplate(cfg) {
             return this._browse(page, "recent");
         },
 
-        getSearchManga: function (query) {
-            var resp = this._trpc(["search.query"], this._searchInput(query || "", "relevance", 1));
+        getSearchManga: function (query, page, filters) {
+            // Optional advanced filters (see js/README.md): 1 = Sort select.
+            // Values are the same sort tokens the browse endpoints already use
+            // ("relevance"/"popular"/"recent"), so they are proven paths.
+            var sort = "relevance";
+            if (filters && filters[1] && typeof filters[1].value === "number") {
+                var sorts = ["relevance", "popular", "recent"];
+                var si = filters[1].value;
+                if (si >= 0 && si < sorts.length) sort = sorts[si];
+            }
+            var resp = this._trpc(["search.query"], this._searchInput(query || "", sort, page || 1));
             if (!resp) return [];
             var hits = this._hits(resp);
             if (!hits) return [];
@@ -165,6 +174,13 @@ function hiperTemplate(cfg) {
                 out.push(this._mangaFromHit(hits[i], cfg.mangaPath));
             }
             return out;
+        },
+
+        getFilterList: function () {
+            return [
+                { type: "header",   name: "Hiperdex" },
+                { type: "select",   name: "Sort", values: ["Relevance", "Popular", "Latest"], default: 0 }
+            ];
         },
 
         _slugFromUrl: function (url) {
