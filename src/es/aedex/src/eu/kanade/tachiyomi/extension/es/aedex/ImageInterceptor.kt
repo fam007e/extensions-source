@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.es.aedex
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import eu.kanade.tachiyomi.multisrc.catharsis.LiveRequest
 import eu.kanade.tachiyomi.multisrc.catharsis.LiveTokenDto
 import eu.kanade.tachiyomi.multisrc.catharsis.descramble
@@ -74,8 +75,14 @@ class ImageInterceptor(
         val result = descramble(image, tileGutter) { width, height -> tilePlan(mulberry32(scrambleKey.hashCode()), width, height) }
         image.recycle()
 
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
         val buffer = Buffer()
-        result.compress(Bitmap.CompressFormat.WEBP, 90, buffer.outputStream())
+        result.compress(format, 90, buffer.outputStream())
         result.recycle()
         return response.newBuilder()
             .body(buffer.asResponseBody(MEDIA_TYPE, buffer.size))

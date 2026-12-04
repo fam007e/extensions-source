@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.es.catharsisworld
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import eu.kanade.tachiyomi.multisrc.catharsis.READER_CHANGED
 import eu.kanade.tachiyomi.multisrc.catharsis.descramble
 import eu.kanade.tachiyomi.multisrc.catharsis.tilePlan
@@ -23,8 +24,14 @@ internal fun Response.pageImage(): Response {
     val bitmap = BitmapFactory.decodeStream(image.xor(keys.xorKey).buffer().inputStream()) ?: throw IOException(READER_CHANGED)
     val page = descramble(bitmap, keys.gutter) { width, height -> tilePlan(scrambleRandom(keys.scrambleKey), width, height) }
     bitmap.recycle()
+    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+        @Suppress("DEPRECATION")
+        Bitmap.CompressFormat.WEBP
+    }
     val output = Buffer()
-    page.compress(Bitmap.CompressFormat.WEBP, 90, output.outputStream())
+    page.compress(format, 90, output.outputStream())
     page.recycle()
     return newBuilder()
         .body(output.asResponseBody("image/webp".toMediaType(), output.size))
