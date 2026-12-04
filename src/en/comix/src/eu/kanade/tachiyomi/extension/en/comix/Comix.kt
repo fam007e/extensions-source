@@ -68,7 +68,7 @@ abstract class Comix :
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<String>>?) = size > TAG_ID_CACHE_SIZE
     }
 
-    private val siteKeys = SiteKeys({ baseUrl }) { url, fetch -> client.get(url, fetch).body.string() }
+    private val siteKeys = SiteKeys({ baseUrl }, ::fetchSitePage)
 
     private val captchaMutex = Mutex()
     private val captchaSolves = AtomicInteger()
@@ -176,6 +176,16 @@ abstract class Comix :
         throw HttpException(response.code)
     }
 
+    private suspend fun fetchSitePage(url: HttpUrl, fetch: Fetch, retried: Boolean = false): String {
+        val solvesBefore = captchaSolves.get()
+        val response = client.get(url, fetch)
+        if (response.request.url.encodedPath != WAF_CHALLENGE_PATH) return response.body.string()
+        response.close()
+        if (retried) throw Exception(SITE_CHECK_ERROR)
+        passSiteCheck(solvesBefore)
+        return fetchSitePage(url, fetch, retried = true)
+    }
+
     private suspend fun passSiteCheck(solvesBefore: Int) = captchaMutex.withLock {
         if (captchaSolves.get() != solvesBefore) return@withLock
         val challengeUrl = baseUrl.toHttpUrl().resolve(WAF_CHALLENGE_PATH)!!
@@ -247,7 +257,7 @@ abstract class Comix :
                 excludedTagIds.forEach { addQueryParameter("genres_ex[]", it) }
 
                 if (query.isNotBlank()) {
-                    addQueryParameter("keyword", query)
+                    addQueryParameter("keyword", query.trim())
                 }
 
                 addQueryParameter("page", page.toString())

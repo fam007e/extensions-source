@@ -6,8 +6,8 @@ plugins {
 
 keiyoushi {
     name = "Mist Scans"
-    versionCode = 3
-    contentWarning = ContentWarning.SAFE
+    versionCode = 5
+    contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
     theme = "keyoapp"
 
@@ -15,5 +15,9 @@ keiyoushi {
         lang = "en"
         baseUrl = "https://mistscans.to"
         versionId = 2
+    }
+
+    deeplink {
+        path("/..*")
     }
 }

@@ -11,17 +11,20 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 import org.jsoup.Jsoup
 import kotlin.time.Instant
 
 @Serializable
 class SearchResponseDto(
     val data: List<MangaDto>,
-    @SerialName("total_pages") private val totalPages: Int,
+    private val limit: Int,
+    private val total: Int,
 ) {
-    fun toMangasPage(page: Int, urlLayout: UrlLayout) = MangasPage(
-        data.map { it.toSManga(urlLayout) },
-        page < totalPages,
+    fun toMangasPage(page: Int, mangaUrlPrefix: String) = MangasPage(
+        data.map { it.toSManga(mangaUrlPrefix) },
+        page * limit < total,
     )
 }
 
@@ -31,8 +34,8 @@ class MangaDto(
     val slug: String,
     @SerialName("poster_image_url") private val posterImageUrl: String?,
 ) {
-    fun toSManga(urlLayout: UrlLayout) = SManga.create().apply {
-        url = urlLayout.mangaUrl(slug)
+    fun toSManga(mangaUrlPrefix: String) = SManga.create().apply {
+        url = "$mangaUrlPrefix$slug"
         title = this@MangaDto.title.trim()
         thumbnail_url = posterImageUrl
     }
@@ -56,7 +59,7 @@ class SeriesDetailDto(
     @SerialName("primary_genre") private val primaryGenre: String?,
     @SerialName("comic_subtype") private val comicSubtype: String?,
     @SerialName("alternative_titles") private val alternativeTitles: JsonElement?,
-    @SerialName("rating_average") private val ratingAverage: String?,
+    @SerialName("rating_average") private val ratingAverage: Double?,
     @SerialName("rating_count") private val ratingCount: Int?,
     @SerialName("age_rating") private val ageRating: String?,
     @SerialName("release_year") private val releaseYear: Int?,
@@ -64,14 +67,14 @@ class SeriesDetailDto(
     val genres: List<GenreDto>,
     val units: List<ChapterDto>,
 ) {
-    fun toSManga(urlLayout: UrlLayout) = SManga.create().apply {
-        url = urlLayout.mangaUrl(slug)
+    fun toSManga(mangaUrlPrefix: String) = SManga.create().apply {
+        url = "$mangaUrlPrefix$slug"
         title = this@SeriesDetailDto.title.trim()
         thumbnail_url = posterImageUrl
         author = authorName
         artist = artistName
         description = MarkdownDescription.Builder()
-            .rating(ratingAverage?.toDoubleOrNull()?.takeIf { it > 0 && (ratingCount ?: 0) > 0 }, votes = ratingCount)
+            .rating(ratingAverage?.takeIf { it > 0 && (ratingCount ?: 0) > 0 }, votes = ratingCount)
             .info(comicSubtype?.lowercase()?.replaceFirstChar { it.uppercase() }, ageRating, releaseYear?.toString())
             .field("Publisher", publisherName)
             .separator()
@@ -89,19 +92,19 @@ class SeriesDetailDto(
 @Serializable
 class ChapterDto(
     private val slug: String,
-    private val number: String,
+    private val number: Float,
     private val title: String?,
     @SerialName("created_at") private val createdAt: String?,
     @SerialName("is_locked") private val isLocked: Boolean = false,
 ) {
-    fun toSChapter(seriesSlug: String, urlLayout: UrlLayout, includeChapterTitle: Boolean) = SChapter.create().apply {
-        url = urlLayout.chapterUrl(seriesSlug, slug)
+    fun toSChapter(seriesSlug: String, includeChapterTitle: Boolean) = SChapter.create().apply {
+        url = "/comic/$seriesSlug/chapter/$slug"
         name = buildString {
             if (isLocked) append("🔒 ")
-            append("Chapter ${formatChapterNumber(number)}")
-            if (includeChapterTitle && title != null) append(" - $title")
+            append("Chapter ${number.toString().removeSuffix(".0")}")
+            if (includeChapterTitle && title != null && !bareChapterLabelRegex.matches(title)) append(" - $title")
         }
-        chapter_number = number.toFloatOrNull() ?: -1f
+        chapter_number = number
         date_upload = Instant.tryParse(createdAt)
     }
 }
@@ -117,9 +120,12 @@ class ChapterPagesDto(
     @SerialName("password_required") val passwordRequired: Boolean = false,
     @SerialName("is_locked") val isLocked: Boolean = false,
     @SerialName("rate_limited") val rateLimited: Boolean = false,
-    @SerialName("is_scrambled") val isScrambled: Boolean = false,
+    // Some sites send true/false, others 0/1
+    @SerialName("is_scrambled") private val scrambled: JsonPrimitive? = null,
     val pages: List<PageDto> = emptyList(),
-)
+) {
+    val isScrambled get() = scrambled?.booleanOrNull ?: (scrambled?.intOrNull == 1)
+}
 
 @Serializable
 class PageDto(
@@ -138,14 +144,14 @@ class LatestComicUpdateDto(
     @SerialName("series_slug") private val seriesSlug: String,
     @SerialName("poster_image_url") private val posterImageUrl: String?,
 ) {
-    fun toSManga(urlLayout: UrlLayout) = SManga.create().apply {
-        url = urlLayout.mangaUrl(seriesSlug)
+    fun toSManga(mangaUrlPrefix: String) = SManga.create().apply {
+        url = "$mangaUrlPrefix$seriesSlug"
         title = seriesTitle.trim()
         thumbnail_url = posterImageUrl
     }
 }
 
-private fun formatChapterNumber(number: String): String = number.removeSuffix(".00")
+private val bareChapterLabelRegex = """ch\w*\.?\s*[\d.]+""".toRegex(RegexOption.IGNORE_CASE)
 
 private fun String?.parseStatus() = when (this?.lowercase()) {
     "ongoing" -> SManga.ONGOING
