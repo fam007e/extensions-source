@@ -8,7 +8,7 @@
  * lang: all
  */
 
-/* global Network, console */
+/* global Network */
 
 // Port of src/all/cubari (Cubari.kt + Dto.kt). Cubari is URL-driven: a series
 // is addressed as /read/<source>/<slug>, so the search box takes a Cubari
@@ -34,9 +34,6 @@ var source = {
 
     // Cubari.kt volumeNotSpecifiedTerms
     _noVolume: { "Uncategorized": true, "null": true, "": true },
-    // "Status: Ongoing" line some gists write next to the "Tags: " one
-    // (Dto.kt STATUS_REGEX); the line break is consumed with it
-    _statusLine: /^Status: *(.+?)\s*$(\r?\n)?/m,
     _b64: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
 
     getPopularManga: function (page) {
@@ -88,12 +85,21 @@ var source = {
         var chapterKey = parts[parts.length - 2];
         var groupKey = parts[parts.length - 1];
         var series = this._getSeries(target.upstream, target.slug);
-        var chapter = series && series.chapters ? series.chapters[chapterKey] : null;
+        var chapter = series && series.chapters ? this._get(series.chapters, chapterKey) : null;
         var groups = chapter ? chapter.groups : null;
-        return groups ? this._pagesOf(groups[groupKey]) : [];
+        return groups ? this._pagesOf(this._get(groups, groupKey)) : [];
     },
 
     // ------------- Helpers and whatnot ---------------
+
+    // Value of object[key], undefined when there is none. The keys are chapter
+    // numbers and group ids that come off the network, so a lookup reads the
+    // property's descriptor rather than indexing by a variable.
+    _get: function (object, key) {
+        if (!object || typeof object !== "object") return undefined;
+        var own = Object.getOwnPropertyDescriptor(object, key);
+        return own ? own.value : undefined;
+    },
 
     // Cubari.kt fetchSeries / fetchMangaUpdate
     _fetchSeries: function (upstream, slug) {
@@ -162,16 +168,26 @@ var source = {
     },
 
     // Minimal URL split (the engine has no URL object). The text is already
-    // percent-encoded, so the path is taken verbatim like HttpUrl.encodedPath.
+    // percent-encoded, so the path is taken verbatim like HttpUrl.encodedPath:
+    // scheme://, then the host up to the first slash, "?" or "#", then the
+    // path without its query or fragment.
     _splitUrl: function (text) {
-        var m = text.match(/^(?:[a-z][a-z0-9+.-]*:\/\/)?([^\/?#]*)([^?#]*)/i);
-        var path = m ? m[2] : "";
-        var segments = [];
-        var raw = path.split("/");
-        for (var i = 0; i < raw.length; i++) {
-            if (raw[i]) segments.push(raw[i]);
+        text = String(text);
+        var scheme = /^[a-z][a-z0-9+.-]*:\/\//i.exec(text);
+        var rest = scheme ? text.slice(scheme[0].length) : text;
+        var cut = rest.search(/[\/?#]/);
+        var host = cut < 0 ? rest : rest.slice(0, cut);
+        var path = "";
+        if (cut >= 0 && rest.charAt(cut) === "/") {
+            path = rest.slice(cut);
+            var query = path.search(/[?#]/);
+            if (query >= 0) path = path.slice(0, query);
         }
-        return { host: m ? m[1] : "", path: path, segments: segments };
+        return {
+            host: host,
+            path: path,
+            segments: path.split("/").filter(function (part) { return part.length > 0; })
+        };
     },
 
     _base64Url: function (text) {
@@ -194,34 +210,37 @@ var source = {
 
     // Cubari.kt parseChapterList
     _chaptersFromSeries: function (series, mangaUrl) {
+        var that = this;
         var out = [];
         var chapters = series.chapters || {};
         var groupNames = series.groups || {};
-        for (var number in chapters) {
-            var chapter = chapters[number] || {};
+        Object.keys(chapters).forEach(function (number) {
+            var chapter = that._get(chapters, number) || {};
             var volume = chapter.volume === undefined || chapter.volume === null ? "" : String(chapter.volume);
-            if (this._noVolume[volume]) volume = "";
+            if (that._get(that._noVolume, volume)) volume = "";
             var title = chapter.title || "";
             var groups = chapter.groups || {};
             var releaseDates = chapter.release_date;
-            for (var group in groups) {
+            Object.keys(groups).forEach(function (group) {
+                var pages = that._get(groups, group);
                 out.push({
-                    url: this._isList(groups[group]) ? mangaUrl + "/" + number + "/" + group : this._pageSrc(groups[group]),
+                    url: that._isList(pages) ? mangaUrl + "/" + number + "/" + group : that._pageSrc(pages),
                     name: (volume ? "Vol." + volume + " " : "") + "Ch." + number + (title.trim() ? " - " + title : ""),
-                    dateUpload: this._uploadDate(releaseDates, group),
-                    chapterNumber: this._chapterNumber(number),
-                    scanlator: groupNames[group] || ""
+                    dateUpload: that._uploadDate(releaseDates, group),
+                    chapterNumber: that._chapterNumber(number),
+                    scanlator: that._get(groupNames, group) || ""
                 });
-            }
-        }
+            });
+        });
         out.sort(function (a, b) { return b.chapterNumber - a.chapterNumber; });
         return out;
     },
 
     // release_date is a per-group unix timestamp in seconds
     _uploadDate: function (releaseDates, group) {
-        if (!releaseDates || releaseDates[group] === undefined || releaseDates[group] === null) return 0;
-        var seconds = Number(releaseDates[group]);
+        var stamp = this._get(releaseDates, group);
+        if (stamp === undefined || stamp === null) return 0;
+        var seconds = Number(stamp);
         return isNaN(seconds) ? 0 : seconds * 1000;
     },
 
@@ -234,7 +253,7 @@ var source = {
     _manga: function (title, artist, author, description, cover, url) {
         var desc = description || "";
         var tagsAt = desc.indexOf("Tags: ");
-        var text = (tagsAt >= 0 ? desc.substring(0, tagsAt) : desc).replace(this._statusLine, "").trim();
+        var text = this._stripStatus(tagsAt >= 0 ? desc.substring(0, tagsAt) : desc).trim();
         return {
             url: url,
             title: title || "",
@@ -248,9 +267,20 @@ var source = {
         };
     },
 
+    // "Status: Ongoing" line some gists write next to the "Tags: " one
+    // (Dto.kt STATUS_REGEX), line break included
+    _stripStatus: function (text) {
+        var m = /^Status: *([^\r\n]*)/m.exec(text);
+        if (!m) return text;
+        var rest = text.slice(m.index + m[0].length);
+        if (rest.charAt(0) === "\r") rest = rest.slice(1);
+        if (rest.charAt(0) === "\n") rest = rest.slice(1);
+        return text.slice(0, m.index) + rest;
+    },
+
     // "ongoing" / "completed" / "cancelled" on the Status line
     _statusOf: function (description) {
-        var m = description ? String(description).match(/^Status: *(.+?)\s*$/m) : null;
+        var m = description ? /^Status: *([^\r\n]*)/m.exec(String(description)) : null;
         if (!m) return 0;
         var status = m[1].trim().toLowerCase();
         if (status === "ongoing") return 1;
@@ -272,11 +302,12 @@ var source = {
 
     _pagesOf: function (pages) {
         if (!this._isList(pages)) return [];
+        var that = this;
         var out = [];
-        for (var i = 0; i < pages.length; i++) {
-            var src = this._pageSrc(pages[i]);
+        Array.prototype.forEach.call(pages, function (page) {
+            var src = that._pageSrc(page);
             if (src) out.push(src);
-        }
+        });
         return out;
     },
 

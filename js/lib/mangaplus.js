@@ -16,14 +16,14 @@
  * The API host (jumpg-webapi.tokyo-cdn.com) is not the base URL's host:
  * the source has to be Trusted, like MangaDex/Webtoons.
  *
- * Needs the app's page-header / binary-fetch / #xor= support. Preferences
- * of the Android extension (image quality, split double pages, subtitle
- * only) are not ported; the upstream defaults are used.
+ * Needs the app's page-header / binary-fetch / random-UUID / #xor= support.
+ * Preferences of the Android extension (image quality, split double pages,
+ * subtitle only) are not ported; the upstream defaults are used.
  *
  * Config: lang (en, es, fr, id, pt-BR, ru, th, vi, de) picks the internal
  * language and which titles are listed.
  */
-/* global Network, console */
+/* global Network */
 
 function mangaplusTemplate(cfg) {
     var API_URL = "https://jumpg-webapi.tokyo-cdn.com/api";
@@ -263,10 +263,9 @@ function mangaplusTemplate(cfg) {
             if (this._lastRequestAt && wait > 0 && Network.sleep) Network.sleep(wait);
             this._lastRequestAt = Date.now();
             if (!this._sessionToken) {
-                this._sessionToken = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-                    var r = Math.floor(Math.random() * 16);
-                    return (c === "x" ? r : ((r & 3) | 8)).toString(16);
-                });
+                // A UUID from the app's secure generator: the engine's own
+                // random generator is not a secure one
+                this._sessionToken = Network.randomUUID();
             }
             console.log("MANGA Plus: " + url);
             var bytes = Network.getBytes(url, { "SESSION-TOKEN": this._sessionToken });

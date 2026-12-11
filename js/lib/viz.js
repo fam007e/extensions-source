@@ -203,9 +203,18 @@ function vizTemplate(cfg) {
                 var vanity = /var seriesVanityURL = "([^"]+)"/.exec(html);
                 if (vanity && /^[a-z0-9-]+$/.test(vanity[1])) return [T.getMangaDetails(0, seriesPath(vanity[1]))];
                 var found = /<a class="color-black" href="[^"]*\/chapters\/[^"/?#]+"[^>]*>/.exec(html);
-                var seriesLink = new RegExp('href="/' + service + '/chapters/([^"/?#]+)"');
-                var own = seriesLink.exec(found ? found[0] : html);
-                return own ? [T.getMangaDetails(0, seriesPath(own[1]))] : [];
+                // The two services link to each other's series: take the
+                // first link into this one
+                var seriesLink = /href="\/(shonenjump|vizmanga)\/chapters\/([^"/?#]+)"/g;
+                var subject = found ? found[0] : html;
+                var own = null;
+                for (var link = seriesLink.exec(subject); link; link = seriesLink.exec(subject)) {
+                    if (link[1] === service) {
+                        own = link;
+                        break;
+                    }
+                }
+                return own ? [T.getMangaDetails(0, seriesPath(own[2]))] : [];
             }
             if (!query) return [];
 

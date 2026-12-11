@@ -65,6 +65,9 @@ nothing persists between calls):
 * `Network.post(url, body, headers?)`, `Network.setHeader(name, value)` (kept
   for the rest of the call), `Network.setCookie(name, value)`,
   `Network.sleep(ms)` (at most 5 s — rate limits).
+* `Network.randomUUID()` — a version 4 UUID from the system's secure
+  generator, for a session token an API expects. The engine's `Math.random()`
+  is not a secure one, and two clients seeding from the clock collide.
 * `Html.parse(html).select(css)` (Gumbo, no absolute-URL resolution — resolve
   relative hrefs against `baseUrl` yourself). Selectors: tag, `#id`,
   `.class`, `[attr]` with `=`, `^=`, `$=`, `*=`, `~=`, `:contains()`, joined
