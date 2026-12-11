@@ -2,16 +2,16 @@ package eu.kanade.tachiyomi.extension.en.hentai2read
 
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.addCookie
 import keiyoushi.network.get
 import keiyoushi.source.KeiSource
 import keiyoushi.source.SMangaUpdate
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
 import keiyoushi.utils.firstInstanceOrNull
 import keiyoushi.utils.getArrayOrNull
 import keiyoushi.utils.parseAs
@@ -67,9 +67,9 @@ abstract class Hentai2Read : KeiSource() {
     }
 
     // /search paginates correctly (checked: page=2 returns page 2); /browse and tag pages ignore ?page=
-    override suspend fun getPopularManga(page: Int): MangasPage = getProps(buildUrl("/search", page, mapOf("sort" to "most-viewed"))).toMangasPage()
+    override suspend fun getPopularMangaList(page: Int): MangasPage = getProps(buildUrl("/search", page, mapOf("sort" to "most-viewed"))).toMangasPage()
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage = getProps(buildUrl("/search", page, mapOf("sort" to "latest"))).toMangasPage()
+    override suspend fun getLatestMangaList(page: Int): MangasPage = getProps(buildUrl("/search", page, mapOf("sort" to "latest"))).toMangasPage()
 
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
         if (url.host != baseUrl.toHttpUrl().host) return null

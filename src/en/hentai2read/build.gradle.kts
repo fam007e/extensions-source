@@ -8,7 +8,6 @@ keiyoushi {
     name = "Hentai2Read"
     versionCode = 24
     contentWarning = ContentWarning.NSFW
-    libVersion = "1.6"
 
     deeplink {
         host("hentai2read.com")

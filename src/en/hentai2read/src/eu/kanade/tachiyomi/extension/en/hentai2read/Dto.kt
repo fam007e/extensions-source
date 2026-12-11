@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.hentai2read
 
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
 import keiyoushi.utils.tryParseDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -90,7 +90,7 @@ internal class Hentai2ReadBook(
         return SManga.create().apply {
             this.url = bookUrl
             this.title = bookTitle
-            thumbnail_url = cover
+            thumbnailUrl = cover
             author = artistName
             artist = artistName
         }
@@ -115,15 +115,15 @@ internal class Hentai2ReadBook(
         return SManga.create().apply {
             url = mangaUrl
             title = mangaTitle
-            thumbnail_url = cover
+            thumbnailUrl = cover
             author = artists.joinToString().ifEmpty { null }
             artist = author
             genre = genres.joinToString().ifEmpty { null }
             description = sections.joinToString("\n\n").ifEmpty { null }
             status = when (this@Hentai2ReadBook.status?.label) {
-                "Ongoing" -> SManga.ONGOING
-                "Completed" -> SManga.COMPLETED
-                else -> SManga.UNKNOWN
+                "Ongoing" -> SManga.Status.ONGOING
+                "Completed" -> SManga.Status.COMPLETED
+                else -> SManga.Status.UNKNOWN
             }
         }
     }
@@ -190,8 +190,8 @@ internal class Hentai2ReadChapter(
         return SChapter.create().apply {
             url = chapterUrl
             name = (if (isMembers == true) "\uD83D\uDD12 " else "") + label
-            chapter_number = chapterNumber?.toFloatOrNull() ?: -1f
-            date_upload = chapterDateFormat.tryParseDate(date)
+            this.chapterNumber = chapterNumber?.toFloatOrNull() ?: -1f
+            dateUpload = chapterDateFormat.tryParseDate(date)
         }
     }
 
