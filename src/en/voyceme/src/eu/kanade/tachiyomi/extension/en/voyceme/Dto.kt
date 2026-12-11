@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.voyceme
 
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
 import keiyoushi.utils.tryParseDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -29,13 +29,13 @@ class VoyceMeComic(
             .unescapeEntities(this@VoyceMeComic.description.orEmpty(), true)
             .let { Jsoup.parseBodyFragment(it).text() }
         status = when (this@VoyceMeComic.status.orEmpty()) {
-            "completed" -> SManga.COMPLETED
-            "ongoing" -> SManga.ONGOING
-            else -> SManga.UNKNOWN
+            "completed" -> SManga.Status.COMPLETED
+            "ongoing" -> SManga.Status.ONGOING
+            else -> SManga.Status.UNKNOWN
         }
-        genre = genres.mapNotNull { it.genre?.title }.joinToString(", ")
+        genre = this@VoyceMeComic.genres.mapNotNull { it.genre?.title }.joinToString(", ")
         url = "/series/$slug"
-        thumbnail_url = VoyceMe.STATIC_URL + thumbnail
+        thumbnailUrl = VoyceMe.STATIC_URL + thumbnail
     }
 }
 
@@ -63,7 +63,7 @@ class VoyceMeChapter(
 ) {
     fun toSChapter(comicSlug: String): SChapter = SChapter.create().apply {
         name = title
-        date_upload = DATE_FORMATTER.tryParseDate(createdAt)
+        dateUpload = DATE_FORMATTER.tryParseDate(createdAt)
         url = "/series/$comicSlug/$id#comic"
     }
 

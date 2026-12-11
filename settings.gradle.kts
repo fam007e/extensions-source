@@ -4,6 +4,8 @@ pluginManagement {
     includeBuild("gradle/build-logic")
     repositories {
         google()
+        // Google's Maven Central mirror, as Maven Central rate-limits shared CI runners
+        if (System.getenv("CI") == "true") maven(url = "https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
         maven(url = "https://www.jitpack.io")
@@ -46,6 +48,8 @@ dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
         google()
+        // Google's Maven Central mirror, as Maven Central rate-limits shared CI runners
+        if (System.getenv("CI") == "true") maven(url = "https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         maven(url = "https://www.jitpack.io")
     }
@@ -117,6 +121,7 @@ loadAllIndividualExtensions()
  * ===================================== COMMON CONFIGURATION ======================================
  */
 include(":core")
+include(":stub")
 include(":compiler")
 include(":lint-rules")
 

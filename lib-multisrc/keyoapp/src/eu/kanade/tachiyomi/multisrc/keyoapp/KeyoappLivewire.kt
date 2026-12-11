@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.multisrc.keyoapp
 
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.parseAs
 import kotlinx.serialization.Serializable
@@ -17,7 +18,7 @@ abstract class KeyoappLivewire : Keyoapp() {
     // ============================== Popular ==============================
 
     // The home page only renders a fixed top-N list, so use the paginated search listing sorted by popularity instead.
-    override suspend fun getPopularManga(page: Int): MangasPage {
+    override suspend fun getPopularMangaList(page: Int): MangasPage {
         val url = "$baseUrl/search".toHttpUrl().newBuilder()
             .addQueryParameter("sort", "popular")
             .addQueryParameter("page", page.toString())
@@ -27,7 +28,7 @@ abstract class KeyoappLivewire : Keyoapp() {
 
     // =============================== Latest ==============================
 
-    override suspend fun getLatestUpdates(page: Int) = latestUpdatesParse(client.get("$baseUrl/latest?page=$page", Fetch.DOCUMENT).asJsoup())
+    override suspend fun getLatestMangaList(page: Int) = latestUpdatesParse(client.get("$baseUrl/latest?page=$page", Fetch.DOCUMENT).asJsoup())
 
     // The next page link is only rendered while more chapters exist.
     override fun latestUpdatesNextPageSelector() = "a[href*='?page=']"
@@ -65,6 +66,11 @@ abstract class KeyoappLivewire : Keyoapp() {
     override val authorSelector = "dt:contains(Author) + dd"
     override val artistSelector = "dt:contains(Artist) + dd"
     override val paidChapterSelector = "img[alt~=Coin], img[src*=star-circle]"
+
+    override fun chapterFromElement(element: Element): SChapter = super.chapterFromElement(element).apply {
+        thumbnail = element.selectFirst("img[class*=aspect-]")?.absUrl("src")?.ifEmpty { null }
+            ?.let { SChapter.Thumbnail(it, 4.0 / 3) }
+    }
 
     // =============================== Pages ===============================
 

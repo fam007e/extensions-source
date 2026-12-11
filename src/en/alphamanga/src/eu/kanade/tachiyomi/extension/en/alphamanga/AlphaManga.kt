@@ -6,15 +6,17 @@ import androidx.preference.SwitchPreferenceCompat
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
+import keiyoushi.network.setDesktopUserAgent
+import keiyoushi.network.setMobileUserAgent
 import keiyoushi.source.KeiSource
-import keiyoushi.source.SMangaUpdate
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
+import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.firstInstanceOrNull
 import keiyoushi.utils.getPreferencesLazy
@@ -36,7 +38,7 @@ abstract class AlphaManga :
 
     override fun OkHttpClient.Builder.configureClient() = addInterceptor(ImageInterceptor())
 
-    override suspend fun getPopularManga(page: Int): MangasPage = getSearchMangaList(page, "", FilterList())
+    override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList())
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
         val genre = filters.firstInstanceOrNull<GenreFilter>()?.value
@@ -52,7 +54,7 @@ abstract class AlphaManga :
         return MangasPage(mangas, result.hasMore)
     }
 
-    override suspend fun fetchMangaUpdate(
+    override suspend fun getMangaUpdate(
         manga: SManga,
         chapters: List<SChapter>,
         fetchDetails: Boolean,
@@ -73,12 +75,12 @@ abstract class AlphaManga :
                 description = document.selectFirst("p.p-manga-detail__about-overview-text")?.text()
                 genre = document.select(".p-manga-detail__tags .c-tag").joinToString { it.text() }
                 status = when (document.selectFirst(".p-manga-detail__status p")?.text()) {
-                    "Ongoing" -> SManga.ONGOING
-                    "Completed" -> SManga.COMPLETED
-                    "Suspended" -> SManga.ON_HIATUS
-                    else -> SManga.UNKNOWN
+                    "Ongoing" -> SManga.Status.ONGOING
+                    "Completed" -> SManga.Status.COMPLETED
+                    "Suspended" -> SManga.Status.ON_HIATUS
+                    else -> SManga.Status.UNKNOWN
                 }
-                thumbnail_url = document.selectFirst("img.p-manga-detail__banner-image")?.absUrl("src")
+                thumbnailUrl = document.selectFirst("img.p-manga-detail__banner-image")?.absUrl("src")
             }
         }
 
@@ -97,12 +99,12 @@ abstract class AlphaManga :
 
     // load desktop selectors
     private val desktopHeaders get() = headersBuilder()
-        .set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36")
+        .setDesktopUserAgent()
         .build()
 
     // force mobile ua for high resolution images
     private val mobileHeaders get() = headersBuilder()
-        .set("User-Agent", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36")
+        .setMobileUserAgent()
         .build()
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
@@ -153,7 +155,7 @@ abstract class AlphaManga :
         }.also(screen::addPreference)
     }
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage = throw UnsupportedOperationException()
+    override suspend fun getLatestMangaList(page: Int): MangasPage = throw UnsupportedOperationException()
 
     companion object {
         private const val HIDE_LOCKED_PREF_KEY = "hide_locked"
