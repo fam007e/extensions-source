@@ -52,11 +52,35 @@ var source = {
 };
 ```
 
-Runtime globals provided by the app: `Network.get(url)` / `Network.post(url,
-body)` (JSON responses are auto-parsed, errors come back as `{error: ...}`),
-`Html.parse(html).select(css)` (Gumbo + CSS selectors, no absolute-URL
-resolution — resolve relative hrefs against `baseUrl` yourself), and
-`console.log`.
+Runtime globals provided by the app (a fresh engine for every call, so
+nothing persists between calls):
+
+* `Network.get(url, headers?)` — GET; JSON responses are auto-parsed, anything
+  else comes back as text, failures as `{error: ...}`. `headers` is an optional
+  `{ "Name": "value" }` for this one request (a `Referer` some WAFs insist on,
+  MANGA Plus's `SESSION-TOKEN`, ...).
+* `Network.getBytes(url, headers?)` — the same, as a binary string:
+  `charCodeAt(i)` is byte `i`. For protobuf and anything else that is not
+  text (`get` would decode it as UTF-8).
+* `Network.post(url, body, headers?)`, `Network.setHeader(name, value)` (kept
+  for the rest of the call), `Network.setCookie(name, value)`,
+  `Network.sleep(ms)` (at most 5 s — rate limits).
+* `Network.randomUUID()` — a version 4 UUID from the system's secure
+  generator, for a session token an API expects. The engine's `Math.random()`
+  is not a secure one, and two clients seeding from the clock collide.
+* `Html.parse(html).select(css)` (Gumbo, no absolute-URL resolution — resolve
+  relative hrefs against `baseUrl` yourself). Selectors: tag, `#id`,
+  `.class`, `[attr]` with `=`, `^=`, `$=`, `*=`, `~=`, `:contains()`, joined
+  by a space, `>` or a comma — nothing else: no `:nth-child()`, `+`, `:not()`
+  or parent access, so index what a `select()` returns or read `innerHtml`.
+  An element's `text`, `innerHtml` and `outerHtml` are **properties**
+  (`a.text.trim()`); `attr()`, `hasAttr()`, `select()` and `first()` are
+  methods. Each `Html.parse()` holds its whole page until the call returns,
+  so parse once and reuse the document.
+* `console.log`.
+
+Lists that come back from `Network` or `select()` are array-like objects:
+`length` and indexing work, `Array.isArray()` is false. Do not rely on it.
 
 Declare the globals your file references (app globals plus any template
 function) in a `/* global ... */` comment after the header — the built
@@ -66,6 +90,10 @@ as undefined:
 ```js
 /* global Network, Html, madaraTemplate */
 ```
+
+A source whose API lives on another host than `baseUrl` (MANGA Plus) can
+only reach it once the user marks it **Trusted** in *More > Extensions* — say
+so in the extension's description.
 
 ### Optional: advanced filters (mihonQT)
 
@@ -98,6 +126,54 @@ Return shapes: manga arrays of `{url, title, thumbnail_url, ...}`
 (`status`: 0 unknown / 1 ongoing / 2 completed / 5 cancelled / 6 hiatus),
 chapters of `{url, name, dateUpload, chapterNumber, scanlator}`, pages as an
 array of URL strings.
+
+### Reader pages (mihonQT)
+
+A page may also be an object, and its URL may carry a fragment the app acts
+on before decoding:
+
+```js
+getPageList: function (chapterId, url) {
+    return [
+        "/reader/1.jpg",                                        // plain
+        { url: "/reader/2.jpg", headers: { "Referer": "https://..." } },
+        { url: imageUrl + "#xor=" + key,                        // XOR with a hex key (MANGA Plus)
+          headers: { "Plus-Vw-Token": token } },
+        imageUrl + "#unscramble=viz"                            // VIZ's tile scramble
+    ];
+}
+```
+
+`headers` ride along on the image request. The two fragments are decoded
+natively, by `#xor=<hex key>` and by the EXIF key in the image respectively.
+
+**Short-lived addresses.** Some sites sign each page address for a few
+seconds (VIZ: about ten), far less than a reader sits on a chapter. Resolve
+those one page at a time instead of up front: hand the app an opaque handle
+marked `lazy` and turn it into an address when asked:
+
+```js
+getPageList: function (chapterId, url) {
+    var pages = [];
+    for (var i = 1; i <= count; i++) pages.push({ url: chapterId + "#" + i, lazy: true });
+    return pages;
+},
+resolvePageUrl: function (pageUrl, chapterUrl) {     // "<image url>" or { url, headers? }
+    return askTheSiteFor(pageUrl) + "#unscramble=viz";
+}
+```
+
+The app calls `resolvePageUrl` off its UI thread right before each page's
+request, at most two lazy pages at a time. The address it returns may carry
+the fragments above.
+
+**Empty listings.** A source with nothing to browse (Cubari reads whatever
+link is pasted into the search box) sets `emptyListingHint: "..."`; the app
+shows that line instead of a blank page when Popular or Latest is empty.
+
+Pages as objects, lazy pages, the fragments and `emptyListingHint` need a
+MihonQT build newer than v0.5.0-alpha; older builds read pages as plain URL
+strings only.
 
 Shared themes live in `js/lib/` and are inlined **before** the site file at
 build time (the JS engine has no `require`), so the installed `apk/<pkg>.js`
