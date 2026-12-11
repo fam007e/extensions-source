@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.Build
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -53,7 +54,11 @@ class LayerInterceptor : Interceptor {
     companion object {
         private val WEBP_MEDIA_TYPE = "image/webp".toMediaType()
 
-        @Suppress("DEPRECATION")
-        private val WEBP_FORMAT = Bitmap.CompressFormat.WEBP
+        private val WEBP_FORMAT = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
     }
 }

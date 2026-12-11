@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.os.Build
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Response
@@ -24,8 +25,14 @@ class ImageInterceptor : Interceptor {
         val response = chain.proceed(request)
         if (!response.isSuccessful) return response
         val output = response.use { unshuffle(decode(it.body.source(), image), image) }
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
         val buffer = Buffer()
-        output.compress(Bitmap.CompressFormat.WEBP, 90, buffer.outputStream())
+        output.compress(format, 90, buffer.outputStream())
         return response.newBuilder()
             .body(buffer.asResponseBody("image/webp".toMediaType()))
             .build()
