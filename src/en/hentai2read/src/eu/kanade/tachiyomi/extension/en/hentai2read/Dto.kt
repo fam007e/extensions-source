@@ -100,7 +100,7 @@ internal class Hentai2ReadBook(
         val mangaUrl = requireNotNull(url) { "Book URL not found" }
         val mangaTitle = requireNotNull(title) { "Book title not found" }
         val artists = groupNames("artist").filter { it != "Unknown" }
-        val genres = tags
+        val genreNames = tags
             .filter { it.type == "category" || it.type == "content" }
             .mapNotNull { it.name }
         val sections = buildList {
@@ -118,7 +118,7 @@ internal class Hentai2ReadBook(
             thumbnailUrl = cover
             author = artists.joinToString().ifEmpty { null }
             artist = author
-            genre = genres.joinToString().ifEmpty { null }
+            genres = genreNames
             description = sections.joinToString("\n\n").ifEmpty { null }
             status = when (this@Hentai2ReadBook.status?.label) {
                 "Ongoing" -> SManga.Status.ONGOING
