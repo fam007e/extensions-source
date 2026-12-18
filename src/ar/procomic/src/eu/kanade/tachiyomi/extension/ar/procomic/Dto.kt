@@ -56,27 +56,28 @@ class ContentDto(
     private fun toSManga(siteHost: String) = SManga(
         url = id.toString(),
         title = title,
-        thumbnailUrl = (coverImage ?: metadata?.coverImage ?: thumbnail)?.let { cover ->
-            if (cover.startsWith("/")) {
-                HttpUrl.Builder().scheme("https").host("$cdnPath.$siteHost").encodedPath(cover).build().toString()
-            } else {
-                cover
-            }
-        },
+        thumbnailUrl = (coverImage ?: metadata?.coverImage ?: thumbnail).toImageUrl(siteHost),
         memo = buildJsonObject {
             put("slug", slug)
             put("type", type)
         },
     )
 
+    private fun String?.toImageUrl(siteHost: String) = if (this?.startsWith("/") == true) {
+        HttpUrl.Builder().scheme("https").host("$cdnPath.$siteHost").encodedPath(this).build().toString()
+    } else {
+        this
+    }
+
     fun toDetails(siteHost: String) = toSManga(siteHost).apply {
+        banner = metadata?.coverBackdrop.toImageUrl(siteHost)
         author = metadata?.author
         artist = metadata?.artist
         description = MarkdownDescription.Builder()
             .description(this@ContentDto.description)
             .altTitles(listOfNotNull(metadata?.originalTitle) + metadata?.altTitles.orEmpty(), "عناوين بديلة")
             .build()
-        genre = buildList {
+        genres = buildList {
             add(type.replaceFirstChar(Char::titlecase))
             metadata?.let { meta ->
                 meta.origin?.let { add(it.replaceFirstChar(Char::titlecase)) }
@@ -84,7 +85,7 @@ class ContentDto(
                 meta.genres?.let { addAll(it) }
                 meta.tags?.let { addAll(it) }
             }
-        }.joinToString()
+        }
         status = when (progress?.trim()) {
             "مستمر" -> SManga.Status.ONGOING
             "مكتمل" -> SManga.Status.COMPLETED
@@ -106,6 +107,7 @@ class MetadataDto(
     val altTitles: List<String>? = null,
     val originalTitle: String? = null,
     val coverImage: String? = null,
+    val coverBackdrop: String? = null,
 )
 
 @Serializable
@@ -145,7 +147,7 @@ class ChapterDto(
             title?.takeIf { it.isNotBlank() && it != number }?.let { append(" \u200F- ", it) }
         },
         chapterNumber = number.toFloatOrNull() ?: -1f,
-        scanlator = translator,
+        scanlators = listOfNotNull(translator),
         dateUpload = Instant.tryParse(publishedAt),
         memo = buildJsonObject {
             put("slug", seriesSlug)
