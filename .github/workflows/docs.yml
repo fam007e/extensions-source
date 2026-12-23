@@ -25,7 +25,8 @@ on:
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -58,25 +59,13 @@ jobs:
       - name: Generate API docs
         run: ./gradlew :dokkaGenerate
 
-      - name: Upload Pages artifact
+      - name: Deploy API docs to repo/api
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fam007e/extensions-source'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e # v3.9.3
         with:
-          path: build/dokka/html
-
-  deploy:
-    name: Deploy API docs
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fam007e/extensions-source'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/dokka/html
+          publish_branch: repo
+          destination_dir: api
+          keep_files: true
+          commit_message: "docs: deploy API docs to /api/"

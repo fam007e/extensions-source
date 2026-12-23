@@ -14,7 +14,7 @@ or fix them in a Pull Request.
 | [Libraries and dependencies](docs/libraries.md)                 | Using and creating libs, the Keiyoushi Runtime, extra dependencies                                     |
 | [Multi-source themes](docs/themes.md)                           | Creating and using a theme                                                                             |
 | [Debugging](docs/debugging.md)                                  | Debugger, logs, inspecting requests through a proxy                                                    |
-| [API reference](https://fam007e.github.io/extensions-source/) | KDoc of `core` and `lib/*`                                                                             |
+| [API reference](https://fam007e.github.io/extensions-source/api/) | KDoc of `core` and `lib/*`                                                                             |
 
 ## Getting help
 
@@ -67,7 +67,7 @@ Sources must extend `KeiSource`, never `HttpSource` directly; the build fails ot
 The `lib/` directory contains reusable Gradle modules that solve common problems shared across
 multiple extensions, such as image descrambling, JavaScript deobfuscation, and more. Before
 implementing something from scratch, check whether an existing lib already covers your
-use case. Each lib is documented in KDoc, published with `core` as the [API reference](https://fam007e.github.io/extensions-source/).
+use case. Each lib is documented in KDoc, published with `core` as the [API reference](https://fam007e.github.io/extensions-source/api/).
 
 #### Available libs
 
@@ -94,7 +94,7 @@ use case. Each lib is documented in KDoc, published with `core` as the [API refe
 #### keiyoushi.utils (core utilities)
 
 `core` is on every extension's classpath; its helpers replace hand-rolled equivalents. Each symbol's KDoc is its
-reference, also published as the [API reference](https://fam007e.github.io/extensions-source/).
+reference, also published as the [API reference](https://fam007e.github.io/extensions-source/api/).
 
 | Need                            | Use                                                                                                 | In                                                                                                    |
 |---------------------------------|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
