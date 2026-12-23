@@ -1,0 +1,117 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>rateLimit</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Keiyoushi
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":core/release">release</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":core/release" data-filter=":core/release">
+                                <span class="checkbox--icon"></span>
+                                release
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Keiyoushi
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="member" id="content" pageids="core::keiyoushi.network//rateLimit/okhttp3.OkHttpClient.Builder#kotlin.Int#kotlin.time.Duration#kotlin.time.Duration#kotlin.Function1[okhttp3.HttpUrl,kotlin.Boolean]/PointingToDeclaration//-232177031">
+  <div class="breadcrumbs"><a href="../index.html">core</a><span class="delimiter">/</span><a href="index.html">keiyoushi.network</a><span class="delimiter">/</span><span class="current">rateLimit</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>rate</span><wbr><span><span>Limit</span></span></h1>
+  </div>
+  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":core/release"><div class="symbol monospace"><span class="token keyword">fun </span><span data-unresolved-link="okhttp3/OkHttpClient.Builder///PointingToDeclaration/">OkHttpClient.Builder</span><span class="token punctuation">.</span><a href="rate-limit.html"><span class="token function">rateLimit</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">permits<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">period<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration/index.html">Duration</a><span class="token operator"> = </span>1.seconds<span class="token punctuation">, </span></span><span class="parameter ">interval<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration/index.html">Duration</a><span class="token operator"> = </span>Duration.ZERO<span class="token punctuation">, </span></span><span class="parameter ">shouldLimit<span class="token operator">: </span><span class="token punctuation">(</span><span data-unresolved-link="okhttp3/HttpUrl///PointingToDeclaration/">HttpUrl</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span>{ true }</span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="okhttp3/OkHttpClient.Builder///PointingToDeclaration/">OkHttpClient.Builder</span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/keiyoushi/extensions-source/blob/main/core/src/main/kotlin/keiyoushi/network/RateLimit.kt#L43">source</a>)</span></span></div><p class="paragraph">Adds a rate limit rule to the builder's <a href="../../core/keiyoushi.network/-rate-limit-interceptor/index.html">RateLimitInterceptor</a>, creating it if this is the first <a href="rate-limit.html">rateLimit</a> call. Chain further calls for additional rules — the first rule whose <a href="rate-limit.html">shouldLimit</a> matches the request URL is applied, remaining rules are skipped, so define more specific rules before broader ones. Used in <code class="lang-kotlin">OkHttpClient.Builder.configureClient()</code>; set it just under what the site tolerates, since each user's requests share one IP.</p><p class="paragraph">Limits network requests only: cache hits pass, and a call counts once, redirects and retries included. A request waiting for a slot blocks its OkHttp thread; a call cancelled meanwhile throws <a href="https://developer.android.com/reference/kotlin/java/io/IOException.html">IOException</a> when the wait ends instead of being sent. A builder from <code class="lang-kotlin">newBuilder()</code> shares its client's limiter, so a rule added there applies to both clients.</p><div class="sample-container"><pre><code class="block lang-kotlin" theme="idea">OkHttpClient.Builder()<br>    .rateLimit(5)  { it.host == "api.manga.example" }<br>    .rateLimit(20) { it.host == "img.manga.example" }<br>    .build()</code></pre><span class="copy-tooltip"><div class="copy-popup-wrapper popup-to-left"><span class="copy-popup-icon"></span><span>Content copied to clipboard</span></div><span class="copy-icon"></span></span></div><h4 class="tableheader">Parameters</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":core/release" data-filterable-set=":core/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>permits</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Requests allowed per <a href="rate-limit.html">period</a>.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":core/release" data-filterable-set=":core/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>period</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Sliding-window duration.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":core/release" data-filterable-set=":core/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>interval</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Minimum gap between consecutive dispatches. Smooths bursts —                     <code class="lang-kotlin">permits=10, interval=100.ms</code> allows 10/s but spaced ≥100ms apart.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current=":core/release" data-filterable-set=":core/release"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>should</span><wbr><span><span>Limit</span></span></u></div></span></div><div><div class="title"><p class="paragraph">Whether this rule applies to a given URL.</p></div></div></div></div></div></div></div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
