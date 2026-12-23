@@ -1,4 +1,12 @@
 buildscript {
+    configurations.all {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.bouncycastle") {
+                useVersion("1.86")
+                because("Fix CVE-2026-12860 / GHSA-cggx-vw4r-j93f in transitive Bouncy Castle < 1.85")
+            }
+        }
+    }
     dependencies {
         classpath(libs.kotlin.gradle)
     }

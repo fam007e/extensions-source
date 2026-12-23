@@ -15,6 +15,19 @@ dependencyResolutionManagement {
             from(files("../kei.versions.toml"))
         }
     }
+    components.all {
+        allVariants {
+            withDependencies {
+                forEach {
+                    if (it.group == "org.bouncycastle") {
+                        it.version {
+                            require("1.86")
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 rootProject.name = "build-logic"
