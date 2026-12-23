@@ -95,36 +95,55 @@
     <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
   </div>
   <div class="tabbedcontent">
-    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button></div>
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button></div>
     <div class="tabs-section-body">
-      <div data-togglable="FUNCTION">
-        <h2 class="tableheader">Functions</h2>
-        <div class="table"><a data-name="1396603125%2FFunctions%2F-549625548" anchor-label="ensureRequestedWithStripped" id="1396603125%2FFunctions%2F-549625548" data-filterable-set=":lib:webviewpatch/release"></a>
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-1918962254%2FClasslikes%2F-549625548" anchor-label="WebViewPatchBuilder" id="-1918962254%2FClasslikes%2F-549625548" data-filterable-set=":lib:webviewpatch/release"></a>
           <div class="table-row table-row_content" data-filterable-current=":lib:webviewpatch/release" data-filterable-set=":lib:webviewpatch/release">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
-                  <div><a href="ensure-requested-with-stripped.html"><span>ensure</span><wbr><span>Requested</span><wbr><span>With</span><wbr><span><span>Stripped</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1396603125%2FFunctions%2F-549625548"></span>
+                  <div><a href="-web-view-patch-builder/index.html"><span>Web</span><wbr><span>View</span><wbr><span>Patch</span><wbr><span><span>Builder</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1918962254%2FClasslikes%2F-549625548"></span>
                     <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":lib:webviewpatch/release"><div class="symbol monospace"><span class="token keyword">suspend </span><span class="token keyword">fun </span><a href="ensure-requested-with-stripped.html"><span class="token function">ensureRequestedWithStripped</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">context<span class="token operator">: </span><a href="https://developer.android.com/reference/kotlin/android/content/Context.html">Context</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Applies the requested-with patch outside a <code class="lang-kotlin">runWebView</code> block — an OkHttp interceptor, a cookie fetch, any path that opens its own WebView. Await it before issuing a single WebView request on <a href="ensure-requested-with-stripped.html">context</a>. Throws the same way as <a href="strip-requested-with.html">stripRequestedWith</a>.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":lib:webviewpatch/release"><div class="symbol monospace"><span class="token keyword">class </span><a href="-web-view-patch-builder/index.html">WebViewPatchBuilder</a></div><div class="brief "><p class="paragraph">The patches a <a href="web-view-patches.html">webViewPatches</a> call declares.</p></div></div></div>
                 </div>
               </div>
             </div>
           </div>
-<a data-name="-1520475511%2FFunctions%2F-549625548" anchor-label="stripRequestedWith" id="-1520475511%2FFunctions%2F-549625548" data-filterable-set=":lib:webviewpatch/release"></a>
-          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":lib:webviewpatch/release" data-filterable-set=":lib:webviewpatch/release">
+<a data-name="1361118411%2FClasslikes%2F-549625548" anchor-label="WebViewPatchSet" id="1361118411%2FClasslikes%2F-549625548" data-filterable-set=":lib:webviewpatch/release"></a>
+          <div class="table-row table-row_content" data-filterable-current=":lib:webviewpatch/release" data-filterable-set=":lib:webviewpatch/release">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
-                  <div><a href="strip-requested-with.html"><span>strip</span><wbr><span>Requested</span><wbr><span><span>With</span></span></a></div>
-<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1520475511%2FFunctions%2F-549625548"></span>
+                  <div><a href="-web-view-patch-set/index.html"><span>Web</span><wbr><span>View</span><wbr><span>Patch</span><wbr><span><span>Set</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1361118411%2FClasslikes%2F-549625548"></span>
                     <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":lib:webviewpatch/release"><div class="symbol monospace"><span class="token keyword">suspend </span><span class="token keyword">fun </span><a href="../../../core/keiyoushi.utils/-web-view-scope/index.html">WebViewScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="strip-requested-with.html"><span class="token function">stripRequestedWith</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Stops WebView from sending the <code class="lang-kotlin">X-Requested-With</code> header, which it adds to every request it doesn't hand <code class="lang-kotlin">interceptRequest</code> (all POSTs among them) and which some Cloudflare sites refuse. WebView exposes no switch for it, so the Keiyoushi Runtime adjusts the per-request adder in the app's own copy-on-write copy of the WebView library; the request still leaves on WebView's own stack, so the fingerprint stays native Chrome. The effect is process-wide and lasts the app's run.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":lib:webviewpatch/release"><div class="symbol monospace"><span class="token keyword">class </span><a href="-web-view-patch-set/index.html">WebViewPatchSet</a></div><div class="brief "><p class="paragraph">Patches declared with <a href="web-view-patches.html">webViewPatches</a>, applied by <a href="-web-view-patch-set/await.html">await</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="121838573%2FFunctions%2F-549625548" anchor-label="webViewPatches" id="121838573%2FFunctions%2F-549625548" data-filterable-set=":lib:webviewpatch/release"></a>
+          <div class="table-row table-row_content" data-filterable-current=":lib:webviewpatch/release" data-filterable-set=":lib:webviewpatch/release">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="web-view-patches.html"><span>web</span><wbr><span>View</span><wbr><span><span>Patches</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="121838573%2FFunctions%2F-549625548"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":lib:webviewpatch/release"><div class="symbol monospace"><span class="token keyword">fun </span><a href="web-view-patches.html"><span class="token function">webViewPatches</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">context<span class="token operator">: </span><a href="https://developer.android.com/reference/kotlin/android/content/Context.html">Context</a><span class="token punctuation">, </span></span><span class="parameter ">declare<span class="token operator">: </span><a href="-web-view-patch-builder/index.html">WebViewPatchBuilder</a><span class="token punctuation">.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-web-view-patch-set/index.html">WebViewPatchSet</a></div><div class="brief "><p class="paragraph">Declares the WebView patches a source needs, for example <code class="lang-kotlin">webViewPatches(context) { stripRequestedWith(); nativeWebApis() }.await()</code>.</p></div></div></div>
                 </div>
               </div>
             </div>
