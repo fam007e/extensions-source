@@ -72,9 +72,12 @@ const filteredExtensions = computed(() => {
 					|| ext.sources.some((source) => source.id.includes(filters.search)),
 			)
 		}
-		filteredGroup = filteredGroup.filter((ext) =>
-			filters.nsfw === "Show all" ? true : ext.nsfw === (filters.nsfw === "NSFW" ? 1 : 0),
-		)
+		filteredGroup = filteredGroup.filter((ext) => {
+			if (filters.nsfw === "Show all") return true
+			if (filters.nsfw === "SFW") return ext.contentWarning === "safe"
+			if (filters.nsfw === "Mixed") return ext.contentWarning === "mixed"
+			return ext.contentWarning === "nsfw"
+		})
 
 		if (filters.sort && filters.sort === "Descending") {
 			filteredGroup = filteredGroup.reverse()

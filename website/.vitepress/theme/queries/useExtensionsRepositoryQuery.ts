@@ -7,6 +7,7 @@ import axios from 'axios'
 import { GITHUB_EXTENSION_JSON } from '../../config/constants'
 
 export type ReleaseType = 'stable' | 'preview'
+export type ContentWarning = 'safe' | 'mixed' | 'nsfw'
 
 export interface Extension {
   name: string
@@ -17,10 +18,36 @@ export interface Extension {
   lang: string
   code: number
   version: string
+  contentWarning: ContentWarning
+  /** Kept for compatibility: 0 for safe, 1 for mixed or nsfw. */
   nsfw: number
   hasReadme?: number
   hasChangelog?: number
   sources: Source[]
+}
+
+/**
+ * Normalizes Keiyoushi protobuf `ContentWarning` values (enum string or integer)
+ * into a canonical `'safe' | 'mixed' | 'nsfw'` value.
+ */
+function normalizeContentWarning(raw: unknown): ContentWarning {
+  if (raw === undefined || raw === null || raw === '' || raw === 0 || raw === '0') {
+    return 'safe'
+  }
+  if (raw === 1 || raw === '1') {
+    return 'mixed'
+  }
+  if (raw === 2 || raw === '2') {
+    return 'nsfw'
+  }
+  const normalized = String(raw).toUpperCase().replace(/^CONTENT_WARNING_/, '')
+  if (normalized === 'NSFW') {
+    return 'nsfw'
+  }
+  if (normalized === 'MIXED') {
+    return 'mixed'
+  }
+  return 'safe'
 }
 
 export interface Source {
@@ -41,26 +68,33 @@ export default function useExtensionsRepositoryQuery<S = Extension[]>(options: U
       const { data } = await axios.get<any>(GITHUB_EXTENSION_JSON)
 
       if (Array.isArray(data)) {
-        return data.map((item: any) => ({
-          name: item.name,
-          pkg: item.pkg,
-          apk: item.apk,
-          apkUrl: item.apkUrl,
-          iconUrl: item.iconUrl,
-          lang: item.lang,
-          code: item.code,
-          version: item.version,
-          nsfw: item.nsfw ? 1 : 0,
-          hasReadme: item.hasReadme,
-          hasChangelog: item.hasChangelog,
-          sources: (item.sources || []).map((s: any) => ({
-            name: s.name,
-            lang: s.lang || s.language,
-            id: String(s.id),
-            baseUrl: s.baseUrl || s.homeUrl,
-            versionId: s.versionId || 1,
-          })),
-        }))
+        return data.map((item: any) => {
+          const contentWarning: ContentWarning = item.contentWarning !== undefined
+            ? normalizeContentWarning(item.contentWarning)
+            : (item.nsfw ? 'nsfw' : 'safe')
+
+          return {
+            name: item.name,
+            pkg: item.pkg,
+            apk: item.apk,
+            apkUrl: item.apkUrl,
+            iconUrl: item.iconUrl,
+            lang: item.lang,
+            code: Number(item.code) || 0,
+            version: item.version,
+            contentWarning,
+            nsfw: contentWarning === 'safe' ? 0 : 1,
+            hasReadme: item.hasReadme,
+            hasChangelog: item.hasChangelog,
+            sources: (item.sources || []).map((s: any) => ({
+              name: s.name,
+              lang: s.lang || s.language,
+              id: String(s.id),
+              baseUrl: s.baseUrl || s.homeUrl,
+              versionId: s.versionId || 1,
+            })),
+          }
+        })
       }
 
       if (data && typeof data === 'object' && data.extensionList?.extensions) {
@@ -69,7 +103,7 @@ export default function useExtensionsRepositoryQuery<S = Extension[]>(options: U
           const apkUrl = item.resources?.apkUrl || ''
           const apkName = apkUrl ? apkUrl.substring(apkUrl.lastIndexOf('/') + 1) : `${item.packageName}.apk`
           const lang = item.sources?.[0]?.language || item.packageName?.split('.')[4] || 'all'
-          const isNsfw = item.contentWarning && item.contentWarning !== 'SAFE' && item.contentWarning !== 0 ? 1 : 0
+          const contentWarning = normalizeContentWarning(item.contentWarning)
 
           return {
             name: item.name,
@@ -78,9 +112,10 @@ export default function useExtensionsRepositoryQuery<S = Extension[]>(options: U
             apkUrl: apkUrl,
             iconUrl: item.resources?.iconUrl || '',
             lang: lang,
-            code: item.versionCode || 0,
+            code: Number(item.versionCode) || 0,
             version: item.versionName || '',
-            nsfw: isNsfw,
+            contentWarning,
+            nsfw: contentWarning === 'safe' ? 0 : 1,
             hasReadme: 0,
             hasChangelog: 0,
             sources: (item.sources || []).map((s: any) => ({

@@ -20,7 +20,7 @@ import {
 import { langName, simpleLangName } from '../../utils/languages'
 import type { Extension } from '../../queries/useExtensionsRepositoryQuery'
 
-export type Nsfw = 'Show all' | 'NSFW' | 'SFW'
+export type Nsfw = 'Show all' | 'SFW' | 'Mixed' | 'NSFW'
 export type Sort = 'Ascending' | 'Descending'
 
 const props = defineProps<{
@@ -86,8 +86,9 @@ const labelPosition = computed(() => isSmallScreen.value ? 'top' : 'right')
             :model-value="nsfw"
             @update:model-value="$emit('update:nsfw', $event)"
           >
-            <ElRadio label="NSFW" />
             <ElRadio label="SFW" />
+            <ElRadio label="Mixed" />
+            <ElRadio label="NSFW" />
             <ElRadio label="Show all" />
           </ElRadioGroup>
         </ElFormItem>

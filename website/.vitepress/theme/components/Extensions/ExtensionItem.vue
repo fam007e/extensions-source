@@ -34,7 +34,8 @@ function handleAnalytics(apk: string) {
         {{ pkgId }}
       </div>
     </div>
-    <Badge v-if="props.item.nsfw" type="danger" :text="item.version" title="This extension contains NSFW entries." />
+    <Badge v-if="props.item.contentWarning === 'nsfw'" type="danger" :text="item.version" title="This extension contains NSFW content." />
+    <Badge v-else-if="props.item.contentWarning === 'mixed'" type="warning" :text="item.version" title="This extension contains both SFW and NSFW entries." />
     <Badge v-else type="info" :text="item.version" title="This extension is free from NSFW entries." />
     <a
       :href="apkUrl"
