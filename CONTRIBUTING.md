@@ -1,7 +1,7 @@
 # Contributing
 
 How to write and submit a Keiyoushi extension. Report problems with this guide in a
-[Meta Issue](https://github.com/keiyoushi/extensions-source/issues/new?assignees=&labels=Meta+request&template=06_request_meta.yml)
+[Meta Issue](https://github.com/fam007e/extensions-source/issues/new?assignees=&labels=Meta+request&template=06_request_meta.yml)
 or fix them in a Pull Request.
 
 ## Guides
@@ -14,7 +14,7 @@ or fix them in a Pull Request.
 | [Libraries and dependencies](docs/libraries.md)                 | Using and creating libs, the Keiyoushi Runtime, extra dependencies                                     |
 | [Multi-source themes](docs/themes.md)                           | Creating and using a theme                                                                             |
 | [Debugging](docs/debugging.md)                                  | Debugger, logs, inspecting requests through a proxy                                                    |
-| [API reference](https://keiyoushi.github.io/extensions-source/) | KDoc of `core` and `lib/*`                                                                             |
+| [API reference](https://fam007e.github.io/extensions-source/) | KDoc of `core` and `lib/*`                                                                             |
 
 ## Getting help
 
@@ -67,26 +67,26 @@ Sources must extend `KeiSource`, never `HttpSource` directly; the build fails ot
 The `lib/` directory contains reusable Gradle modules that solve common problems shared across
 multiple extensions, such as image descrambling, JavaScript deobfuscation, and more. Before
 implementing something from scratch, check whether an existing lib already covers your
-use case. Each lib is documented in KDoc, published with `core` as the [API reference](https://keiyoushi.github.io/extensions-source/).
+use case. Each lib is documented in KDoc, published with `core` as the [API reference](https://fam007e.github.io/extensions-source/).
 
 #### Available libs
 
 | Module                                                                                                    | Description                                                                             |
 |-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`lib-aessiv`](https://github.com/keiyoushi/extensions-source/tree/main/lib/aessiv)                       | AES-SIV, AES-GCM-SIV, AEGIS, (X)ChaCha20/XSalsa20-Poly1305 and AES-CBC-HMAC decryption  |
-| [`lib-cronet`](https://github.com/keiyoushi/extensions-source/tree/main/lib/cronet)                       | Sends requests through the device's Cronet, for Chrome's TLS and HTTP/2                 |
-| [`lib-dataimage`](https://github.com/keiyoushi/extensions-source/tree/main/lib/dataimage)                 | Decodes base64 `data:image` strings into mock URLs that OkHttp can handle               |
-| [`lib-e4p`](https://github.com/keiyoushi/extensions-source/tree/main/lib/e4p)                             | Decodes and decrypts E4P-format manga page archives (TIFF/XEBP)                         |
-| [`lib-ece`](https://github.com/keiyoushi/extensions-source/tree/main/lib/ece)                             | RFC 8188 `aes128gcm` decryption, HKDF key derivation, and P-256 raw point helpers       |
-| [`lib-i18n`](https://github.com/keiyoushi/extensions-source/tree/main/lib/i18n)                           | Internationalization helper (`Intl`) for multi-language UI strings in extensions        |
-| [`lib-imagedecoder`](https://github.com/keiyoushi/extensions-source/tree/main/lib/imagedecoder)           | Decodes images to a `Bitmap` with the host app's decoder (AVIF, JPEG XL, HEIF)          |
-| [`lib-lzstring`](https://github.com/keiyoushi/extensions-source/tree/main/lib/lzstring)                   | LZ-String decompression and compression                                                 |
-| [`lib-publus`](https://github.com/keiyoushi/extensions-source/tree/main/lib/publus)                       | Handles Publus DRM-protected reader decryption, unscrambling, and page loading          |
-| [`lib-speedbinb`](https://github.com/keiyoushi/extensions-source/tree/main/lib/speedbinb)                 | Processes, decrypts, and descrambles SpeedBinb reader payloads                          |
-| [`lib-synchrony`](https://github.com/keiyoushi/extensions-source/tree/main/lib/synchrony)                 | JavaScript deobfuscation via the Synchrony engine (QuickJS sandbox)                     |
-| [`lib-textinterceptor`](https://github.com/keiyoushi/extensions-source/tree/main/lib/textinterceptor)     | Renders plain text or HTML as a PNG image page                                          |
-| [`lib-unpacker`](https://github.com/keiyoushi/extensions-source/tree/main/lib/unpacker)                   | Unpacks Dean Edwards-packed JavaScript; substring extraction helpers                    |
-| [`lib-webviewpatch`](https://github.com/keiyoushi/extensions-source/tree/main/lib/webviewpatch)           | Makes WebView send requests without X-Requested-With, through the Keiyoushi Runtime     |
+| [`lib-aessiv`](https://github.com/fam007e/extensions-source/tree/main/lib/aessiv)                       | AES-SIV, AES-GCM-SIV, AEGIS, (X)ChaCha20/XSalsa20-Poly1305 and AES-CBC-HMAC decryption  |
+| [`lib-cronet`](https://github.com/fam007e/extensions-source/tree/main/lib/cronet)                       | Sends requests through the device's Cronet, for Chrome's TLS and HTTP/2                 |
+| [`lib-dataimage`](https://github.com/fam007e/extensions-source/tree/main/lib/dataimage)                 | Decodes base64 `data:image` strings into mock URLs that OkHttp can handle               |
+| [`lib-e4p`](https://github.com/fam007e/extensions-source/tree/main/lib/e4p)                             | Decodes and decrypts E4P-format manga page archives (TIFF/XEBP)                         |
+| [`lib-ece`](https://github.com/fam007e/extensions-source/tree/main/lib/ece)                             | RFC 8188 `aes128gcm` decryption, HKDF key derivation, and P-256 raw point helpers       |
+| [`lib-i18n`](https://github.com/fam007e/extensions-source/tree/main/lib/i18n)                           | Internationalization helper (`Intl`) for multi-language UI strings in extensions        |
+| [`lib-imagedecoder`](https://github.com/fam007e/extensions-source/tree/main/lib/imagedecoder)           | Decodes images to a `Bitmap` with the host app's decoder (AVIF, JPEG XL, HEIF)          |
+| [`lib-lzstring`](https://github.com/fam007e/extensions-source/tree/main/lib/lzstring)                   | LZ-String decompression and compression                                                 |
+| [`lib-publus`](https://github.com/fam007e/extensions-source/tree/main/lib/publus)                       | Handles Publus DRM-protected reader decryption, unscrambling, and page loading          |
+| [`lib-speedbinb`](https://github.com/fam007e/extensions-source/tree/main/lib/speedbinb)                 | Processes, decrypts, and descrambles SpeedBinb reader payloads                          |
+| [`lib-synchrony`](https://github.com/fam007e/extensions-source/tree/main/lib/synchrony)                 | JavaScript deobfuscation via the Synchrony engine (QuickJS sandbox)                     |
+| [`lib-textinterceptor`](https://github.com/fam007e/extensions-source/tree/main/lib/textinterceptor)     | Renders plain text or HTML as a PNG image page                                          |
+| [`lib-unpacker`](https://github.com/fam007e/extensions-source/tree/main/lib/unpacker)                   | Unpacks Dean Edwards-packed JavaScript; substring extraction helpers                    |
+| [`lib-webviewpatch`](https://github.com/fam007e/extensions-source/tree/main/lib/webviewpatch)           | Makes WebView send requests without X-Requested-With, through the Keiyoushi Runtime     |
 
 > [!NOTE]
 > The table above highlights the most commonly used libraries. Check the `lib/` directory for the full list of available modules and their source files.
@@ -94,7 +94,7 @@ use case. Each lib is documented in KDoc, published with `core` as the [API refe
 #### keiyoushi.utils (core utilities)
 
 `core` is on every extension's classpath; its helpers replace hand-rolled equivalents. Each symbol's KDoc is its
-reference, also published as the [API reference](https://keiyoushi.github.io/extensions-source/).
+reference, also published as the [API reference](https://fam007e.github.io/extensions-source/).
 
 | Need                            | Use                                                                                                 | In                                                                                                    |
 |---------------------------------|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|

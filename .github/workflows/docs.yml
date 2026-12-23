@@ -59,7 +59,7 @@ jobs:
         run: ./gradlew :dokkaGenerate
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'keiyoushi/extensions-source'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fam007e/extensions-source'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/dokka/html
@@ -67,7 +67,7 @@ jobs:
   deploy:
     name: Deploy API docs
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'keiyoushi/extensions-source'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fam007e/extensions-source'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
