@@ -66,20 +66,18 @@ class MangaDto(
         m.url = id.toString()
         m.title = name
         m.author = author.formatAuthors()
-        m.description = formatDescription()
+        m.description = description
+        m.extraInfo = listOf(
+            SManga.ExtraInfo("時間", Instant.ofEpochMilli(time * 1000).atZone(ZoneId.systemDefault()).format(DATE_FORMAT)),
+            SManga.ExtraInfo("评分", rating.toString()),
+            SManga.ExtraInfo("原作", oTag?.split(" ") ?: otag.orEmpty()),
+            SManga.ExtraInfo("角色", pName?.split(" ") ?: pname.orEmpty()),
+        )
         m.genres = pTag?.split(" ")?.filter { it.isNotEmpty() } ?: tags.orEmpty()
         m.status = if (mode == 0 || status == 1) SManga.Status.COMPLETED else SManga.Status.ONGOING
         m.thumbnailUrl = "$imgBaseUrl/$id/m1.webp"
         m.initialized = mode == 0 || description.isNotEmpty()
     }
-
-    fun formatDescription() = description.ifBlank {
-        "時間：${Instant.ofEpochMilli(time * 1000).atZone(ZoneId.systemDefault()).format(DATE_FORMAT)}\n评分：$rating\n" +
-            "原作：${oTag?.formatNames() ?: otag?.joinToString()}\n" +
-            "角色：${pName?.formatNames() ?: pname?.joinToString()}"
-    }
-
-    fun String.formatNames() = split(" ").joinToString()
 }
 
 @Serializable

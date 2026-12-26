@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.multisrc.ezmanhwa
 
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
+import keiyoushi.utils.comicTypeLanguage
+import keiyoushi.utils.toMarkdown
 import keiyoushi.utils.tryParseDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -43,17 +45,14 @@ class EZManhwaSeriesDto(
         thumbnailUrl = cover
         author = this@EZManhwaSeriesDto.author?.trim()?.takeIf { it.isNotBlank() }
         artist = this@EZManhwaSeriesDto.artist?.trim()?.takeIf { it.isNotBlank() }
-        description = buildString {
-            this@EZManhwaSeriesDto.description?.let { append(Jsoup.parse(it).text()) }
-            if (!alternativeTitles.isNullOrBlank()) {
-                append("\n\nAlternative Titles: $alternativeTitles")
-            }
-        }.trim().takeIf { it.isNotBlank() }
+        description = this@EZManhwaSeriesDto.description?.let { Jsoup.parseBodyFragment(it).body().toMarkdown() }
+        altTitles = listOfNotNull(alternativeTitles)
         genres = this@EZManhwaSeriesDto.genres?.map { it.name }.orEmpty()
+        originalLanguage = comicTypeLanguage(type)
         status = when (this@EZManhwaSeriesDto.status) {
             "ONGOING", "MASS_RELEASED" -> SManga.Status.ONGOING
             "COMPLETED" -> SManga.Status.COMPLETED
-            "DROPPED" -> SManga.Status.CANCELLED
+            "DROPPED" -> SManga.Status.DROPPED
             "HIATUS" -> SManga.Status.ON_HIATUS
             else -> SManga.Status.UNKNOWN
         }
@@ -85,7 +84,7 @@ class EZManhwaChapterDto(
         // pageListRequest uses: $apiUrl/${chapter.url}
         // getChapterUrl uses:   $baseUrl/${chapter.url.replace("/chapters/", "/")}
         url = "series/$seriesSlug/chapters/$slug"
-        val prefix = if (requiresPurchase == true) "\uD83D\uDD12 " else ""
+        contentAccess = if (requiresPurchase == true) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open
         val numStr = this@EZManhwaChapterDto.number?.let {
             if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()
         } ?: ""
@@ -103,8 +102,8 @@ class EZManhwaChapterDto(
             }
         }
 
-        name = prefix + chapterName
-        chapterNumber = this@EZManhwaChapterDto.number?.toFloat() ?: -1f
+        name = chapterName
+        number = this@EZManhwaChapterDto.number ?: Double.NaN
         dateUpload = EZMANHWA_DATE_FORMAT.tryParseDateTime(becameFreeAt ?: createdAt, ZoneOffset.UTC)
         thumbnail = cover?.let { SChapter.Thumbnail(it) }
     }

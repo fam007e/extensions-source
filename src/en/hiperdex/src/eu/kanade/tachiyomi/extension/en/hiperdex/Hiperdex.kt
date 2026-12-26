@@ -119,8 +119,7 @@ abstract class Hiperdex : Hiper() {
         val customRegex = customRemoveTitle().takeIf { it.isNotEmpty() }?.let { runCatching { Regex(it) }.getOrNull() }
         val cleanedTitle = title.cleanTitle(customRegex, isRemoveTitleVersion())
         if (cleanedTitle != title.trim()) {
-            description = listOfNotNull(title, description)
-                .joinToString("\n\n")
+            altTitles = listOf(title) + altTitles
             title = cleanedTitle
         }
     }
