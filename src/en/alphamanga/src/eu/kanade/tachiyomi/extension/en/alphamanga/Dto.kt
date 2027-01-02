@@ -23,11 +23,11 @@ class MangaData(
     private val title: String,
     @SerialName("banner_image_url") private val bannerImageUrl: String?,
 ) {
-    fun toSManga() = SManga.create().apply {
-        url = mangaSeleId.toString()
-        title = this@MangaData.title
-        thumbnailUrl = bannerImageUrl
-    }
+    fun toSManga() = SManga(
+        url = mangaSeleId.toString(),
+        title = title,
+        thumbnailUrl = bannerImageUrl,
+    )
 }
 
 @Serializable
@@ -48,16 +48,15 @@ class Episode(
     val isLocked: Boolean
         get() = status != "free" && isPurchased == false && isOnRental == false
 
-    fun toSChapter(titleId: String) = SChapter.create().apply {
-        val lock = if (isLocked) "🔒 " else ""
-        url = episodeNo.toString()
-        name = lock + title
-        chapterNumber = storyNo?.toFloat() ?: -1f
-        dateUpload = dateFormat.tryParseDateTime(updateDate)
+    fun toSChapter(titleId: String) = SChapter(
+        url = episodeNo.toString(),
+        name = (if (isLocked) "🔒 " else "") + title,
+        number = storyNo?.toDouble() ?: Double.NaN,
+        dateUpload = dateFormat.tryParseDateTime(updateDate),
         memo = buildJsonObject {
             put("titleId", titleId)
-        }
-    }
+        },
+    )
 }
 
 private val dateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm", Locale.ENGLISH).withZone(ZoneId.of("Asia/Tokyo"))

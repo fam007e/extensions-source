@@ -104,24 +104,25 @@ abstract class AlphaManga :
             manga = details@{
                 if (!fetchDetails) return@details manga
                 val document = client.get(getMangaUrl(manga), desktopHeaders, Fetch.DOCUMENT).asJsoup()
-                SManga.create().apply {
-                    title = document.selectFirst("h1.c-h1")!!.text()
+                SManga(
+                    url = manga.url,
+                    title = document.selectFirst("h1.c-h1")!!.text(),
                     author = document.select("h3.p-manga-detail__about-label")
                         .filter { it.text().contains("Author") }
-                        .joinToString { it.text().substringBeforeLast("/").trim() }
+                        .joinToString { it.text().substringBeforeLast("/").trim() },
                     artist = document.select("h3.p-manga-detail__about-label")
                         .filter { it.text().contains("Illustrator") }
-                        .joinToString { it.text().substringBeforeLast("/").trim() }
-                    description = document.selectFirst("p.p-manga-detail__about-overview-text")?.text()
-                    genres = document.select(".p-manga-detail__tags .c-tag").map { it.text() }
+                        .joinToString { it.text().substringBeforeLast("/").trim() },
+                    description = document.selectFirst("p.p-manga-detail__about-overview-text")?.text(),
+                    genres = document.select(".p-manga-detail__tags .c-tag").map { it.text() },
                     status = when (document.selectFirst(".p-manga-detail__status p")?.text()) {
                         "Ongoing" -> SManga.Status.ONGOING
                         "Completed" -> SManga.Status.COMPLETED
                         "Suspended" -> SManga.Status.ON_HIATUS
                         else -> SManga.Status.UNKNOWN
-                    }
-                    thumbnailUrl = document.selectFirst("img.p-manga-detail__banner-image")?.absUrl("src")
-                }
+                    },
+                    thumbnailUrl = document.selectFirst("img.p-manga-detail__banner-image")?.absUrl("src"),
+                )
             },
             chapters = episodes@{
                 if (!fetchChapters) return@episodes chapters

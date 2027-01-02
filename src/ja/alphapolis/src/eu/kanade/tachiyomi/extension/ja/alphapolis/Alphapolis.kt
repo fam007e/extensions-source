@@ -9,12 +9,14 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.network.post
+import keiyoushi.network.setDesktopUserAgent
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
+import keiyoushi.source.model.getUrlWithoutDomain
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.firstInstance
 import keiyoushi.utils.getPreferencesLazy
@@ -37,7 +39,7 @@ abstract class Alphapolis :
     ConfigurableSource {
     private val preferences by getPreferencesLazy()
     private val desktopHeaders get() = headersBuilder()
-        .set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36")
+        .setDesktopUserAgent()
         .build()
 
     override fun Headers.Builder.configureHeaders() = set("X-Requested-With", "XMLHttpRequest")
@@ -81,12 +83,12 @@ abstract class Alphapolis :
     private fun Response.toMangasPage(): MangasPage {
         val document = this.asJsoup()
         val mangas = document.select(".mangas-list .official-manga-panel > a, .official-manga-sub-like_ranking--list, .official-manga-sub-like_ranking--panel").map {
-            SManga.create().apply {
-                setUrlWithoutDomain(it.absUrl("href"))
-                title = it.selectFirst(".title, .official-manga-sub-like_ranking--list_title, .official-manga-sub-like_ranking--panel_title")!!.text()
-                val thumb = it.selectFirst(".panel, img, .official-manga-sub-like_ranking--panel_thumbnail")
-                thumbnailUrl = thumb?.absUrl("data-src")?.ifEmpty { thumb.absUrl("data-bg") }
-            }
+            val thumb = it.selectFirst(".panel, img, .official-manga-sub-like_ranking--panel_thumbnail")
+            SManga(
+                url = getUrlWithoutDomain(it.absUrl("href")),
+                title = it.selectFirst(".title, .official-manga-sub-like_ranking--list_title, .official-manga-sub-like_ranking--panel_title")!!.text(),
+                thumbnailUrl = thumb?.absUrl("data-src")?.ifEmpty { thumb.absUrl("data-bg") },
+            )
         }
         val hasNextPage = document.selectFirst("i.fa.fa-angle-double-right") != null
         return MangasPage(mangas, hasNextPage)
@@ -101,25 +103,26 @@ abstract class Alphapolis :
         manga = manga@{
             if (!fetchDetails) return@manga manga
             val document = client.get(getMangaUrl(manga), desktopHeaders, Fetch.DOCUMENT).asJsoup()
-            SManga.create().apply {
-                title = document.selectFirst(".manga-detail-description > .title > h1")!!.text()
-                val authors = document.select(".manga-detail-description .author-label .authors .mangaka").toList()
+            val authors = document.select(".manga-detail-description .author-label .authors .mangaka").toList()
+            SManga(
+                url = manga.url,
+                title = document.selectFirst(".manga-detail-description > .title > h1")!!.text(),
                 author = authors.filter { it.text().contains("原作") }
                     .mapNotNull { it.selectFirst("a")?.text() }
-                    .joinToString()
+                    .joinToString(),
                 artist = authors.filter { it.text().contains("漫画") }
                     .mapNotNull { it.selectFirst("a")?.text() }
-                    .joinToString()
-                description = document.selectFirst(".manga-detail-outline .outline")?.text()
-                genres = document.select(".manga-detail-tags .official-manga-tags .official-manga-tag").map { it.text() }
+                    .joinToString(),
+                description = document.selectFirst(".manga-detail-outline .outline")?.text(),
+                genres = document.select(".manga-detail-tags .official-manga-tags .official-manga-tag").map { it.text() },
                 status = when (document.selectFirst(".wrap-content-status a[href*=complete]")?.text()) {
                     "連載中" -> SManga.Status.ONGOING
                     "完結" -> SManga.Status.COMPLETED
                     "休載中" -> SManga.Status.ON_HIATUS
                     else -> SManga.Status.UNKNOWN
-                }
-                thumbnailUrl = document.selectFirst(".manga-bigbanner img")?.absUrl("src")
-            }
+                },
+                thumbnailUrl = document.selectFirst(".manga-bigbanner img")?.absUrl("src"),
+            )
         },
         chapters = chapters@{
             if (!fetchChapters) return@chapters chapters
@@ -139,11 +142,12 @@ abstract class Alphapolis :
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val mangaId = chapter.memo["mangaId"]?.int ?: throw Exception("Refresh Chapter List")
         val episodeId = chapter.url.toInt()
-        val viewerHeaders = xsrfHeaders(getChapterUrl(chapter))
+        val viewerHeaders = xsrfHeaders()
+        val chapterUrl = getChapterUrl(chapter)
 
         for (resolution in listOf("full_hd", "standard")) {
             val body = ViewerRequestBody(episodeId, false, mangaId, false, resolution).toJsonRequestBody()
-            val result = client.post("$baseUrl/manga/official/viewer.json", viewerHeaders, Fetch.XHR, body).parseAs<ViewerResponse>()
+            val result = client.post("$baseUrl/manga/official/viewer.json", viewerHeaders, Fetch.XHR.from(chapterUrl), body).parseAs<ViewerResponse>()
             val page = result.page ?: continue
             val keys = page.placeholder.extractKeys()
             val pages = page.images.mapIndexed { i, img ->
@@ -174,9 +178,8 @@ abstract class Alphapolis :
         return keys
     }
 
-    private fun xsrfHeaders(referer: String? = null) = headersBuilder()
+    private fun xsrfHeaders() = headersBuilder()
         .set("X-XSRF-TOKEN", xsrfToken() ?: throw Exception("XSRF-Token not found"))
-        .apply { if (referer != null) set("Referer", referer) }
         .build()
 
     private fun xsrfToken(): String? {

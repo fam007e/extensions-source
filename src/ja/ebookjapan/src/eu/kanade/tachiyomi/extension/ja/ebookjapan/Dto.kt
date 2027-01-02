@@ -27,11 +27,11 @@ class UnificationTitle(
     private val unificationTitleName: String,
     private val unificationTitleImage: List<CoverImage>?,
 ) {
-    fun toSManga() = SManga.create().apply {
-        url = unificationTitleId
-        title = unificationTitleName
-        thumbnailUrl = unificationTitleImage?.firstNotNullOfOrNull { it.url }
-    }
+    fun toSManga() = SManga(
+        url = unificationTitleId,
+        title = unificationTitleName,
+        thumbnailUrl = unificationTitleImage?.firstNotNullOfOrNull { it.url },
+    )
 }
 
 @Serializable
@@ -53,11 +53,11 @@ class LatestItem(
     private val title: TitleRef,
     private val goods: Goods?,
 ) {
-    fun toSManga() = SManga.create().apply {
-        url = this@LatestItem.title.titleId
-        title = this@LatestItem.title.name
-        thumbnailUrl = goods?.imageFileName?.toThumbnail()
-    }
+    fun toSManga() = SManga(
+        url = title.titleId,
+        title = title.name,
+        thumbnailUrl = goods?.imageFileName?.toThumbnail(),
+    )
 }
 
 @Serializable
@@ -83,11 +83,11 @@ class SearchTitle(
     private val name: String,
     private val lastPublication: LastPublication?,
 ) {
-    fun toSManga() = SManga.create().apply {
-        url = titleId
-        title = name
-        thumbnailUrl = lastPublication?.goods?.imageFileName?.toThumbnail()
-    }
+    fun toSManga() = SManga(
+        url = titleId,
+        title = name,
+        thumbnailUrl = lastPublication?.goods?.imageFileName?.toThumbnail(),
+    )
 }
 
 @Serializable
@@ -100,7 +100,7 @@ class DetailResponse(
     private val title: DetailTitle?,
     val serialStory: SerialStoryDetail?,
 ) {
-    fun toSManga() = title?.toSManga() ?: serialStory!!.toSManga()
+    fun toSManga(url: String) = title?.toSManga(url) ?: serialStory!!.toSManga(url)
 }
 
 @Serializable
@@ -113,15 +113,16 @@ class DetailTitle(
     private val lastPublication: LastPublication?,
     private val isComplete: Boolean?,
 ) {
-    fun toSManga() = SManga.create().apply {
-        title = name
-        author = titleAuthor?.name
-        description = summary
-        extraInfo = listOf(SManga.ExtraInfo("Publisher", publisher?.name))
-        genres = editorTags?.map { it.name }.orEmpty()
-        status = if (isComplete == true) SManga.Status.COMPLETED else SManga.Status.ONGOING
-        thumbnailUrl = lastPublication?.goods?.imageFileName?.toThumbnail()
-    }
+    fun toSManga(url: String) = SManga(
+        url = url,
+        title = name,
+        author = titleAuthor?.name,
+        description = summary,
+        extraInfo = listOf(SManga.ExtraInfo("Publisher", publisher?.name)),
+        genres = editorTags?.map { it.name }.orEmpty(),
+        status = if (isComplete == true) SManga.Status.COMPLETED else SManga.Status.ONGOING,
+        thumbnailUrl = lastPublication?.goods?.imageFileName?.toThumbnail(),
+    )
 }
 
 @Serializable
@@ -143,15 +144,16 @@ class SerialStoryDetail(
         else -> "$STORY_URL/thumb/${serialStoryId}_s.jpg"
     }
 
-    fun toSManga() = SManga.create().apply {
-        title = this@SerialStoryDetail.title.name
-        author = this@SerialStoryDetail.author?.name
-        description = summary
-        extraInfo = listOf(SManga.ExtraInfo("Publisher", publisher?.name))
-        genres = editorTags?.map { it.name }.orEmpty()
-        status = if (storiesSummary.isCompleteSerialStory) SManga.Status.COMPLETED else SManga.Status.ONGOING
-        thumbnailUrl = cover
-    }
+    fun toSManga(url: String) = SManga(
+        url = url,
+        title = title.name,
+        author = author?.name,
+        description = summary,
+        extraInfo = listOf(SManga.ExtraInfo("Publisher", publisher?.name)),
+        genres = editorTags?.map { it.name }.orEmpty(),
+        status = if (storiesSummary.isCompleteSerialStory) SManga.Status.COMPLETED else SManga.Status.ONGOING,
+        thumbnailUrl = cover,
+    )
 }
 
 @Serializable
@@ -196,17 +198,19 @@ class Story(
 ) {
     val isLocked get() = isNormalFree != true && isPurchased != true
 
-    fun toSChapter() = SChapter.create().apply {
+    fun toSChapter(): SChapter {
         val goods = sellGoods ?: freeTypeGoods!!
-        url = goods.bookCd
-        name = this@Story.name
-        contentAccess = if (isLocked) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open
-        dateUpload = dateFormat.tryParseDateTime(goods.saleStartDatetime)
-        number = volumeSortNo?.toDouble() ?: Double.NaN
-        memo = buildJsonObject {
-            put(MEMO_TYPE, if (isPurchased == true) TYPE_PURCHASED else TYPE_STORY)
-            put(MEMO_SSID, serialStory.serialStoryId)
-        }
+        return SChapter(
+            url = goods.bookCd,
+            name = name,
+            contentAccess = if (isLocked) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open,
+            dateUpload = dateFormat.tryParseDateTime(goods.saleStartDatetime),
+            number = volumeSortNo?.toDouble() ?: Double.NaN,
+            memo = buildJsonObject {
+                put(MEMO_TYPE, if (isPurchased == true) TYPE_PURCHASED else TYPE_STORY)
+                put(MEMO_SSID, serialStory.serialStoryId)
+            },
+        )
     }
 }
 
@@ -232,23 +236,25 @@ class Publication(
 ) {
     val isLocked get() = isPurchased != true && goods.isFree != true
 
-    fun toSChapter() = SChapter.create().apply {
+    fun toSChapter(): SChapter {
         val trial = trialGoods.takeIf { isLocked }
-        url = (trial ?: goods).bookCd
-        name = (if (trial != null) "(Preview) " else "") + this@Publication.name
-        contentAccess = if (isLocked) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open
-        dateUpload = dateFormat.tryParseDateTime(saleDate)
-        number = volumeSortNo?.toDouble() ?: Double.NaN
-        memo = buildJsonObject {
-            put(
-                MEMO_TYPE,
-                when {
-                    isPurchased == true -> TYPE_PURCHASED
-                    trial != null -> TYPE_TRIAL
-                    else -> TYPE_FREE
-                },
-            )
-        }
+        return SChapter(
+            url = (trial ?: goods).bookCd,
+            name = (if (trial != null) "(Preview) " else "") + name,
+            contentAccess = if (isLocked) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open,
+            dateUpload = dateFormat.tryParseDateTime(saleDate),
+            number = volumeSortNo?.toDouble() ?: Double.NaN,
+            memo = buildJsonObject {
+                put(
+                    MEMO_TYPE,
+                    when {
+                        isPurchased == true -> TYPE_PURCHASED
+                        trial != null -> TYPE_TRIAL
+                        else -> TYPE_FREE
+                    },
+                )
+            },
+        )
     }
 }
 

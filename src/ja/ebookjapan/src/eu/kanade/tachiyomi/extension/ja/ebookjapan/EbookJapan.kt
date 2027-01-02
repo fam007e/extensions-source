@@ -107,7 +107,7 @@ abstract class EbookJapan :
 
         val hideLocked = preferences.getBoolean(HIDE_LOCKED_PREF_KEY, false)
         return SMangaUpdate(
-            manga = detail.toSManga(),
+            manga = detail.toSManga(manga.url),
             chapters = chapterList@{
                 if (!fetchChapters) return@chapterList chapters
                 coroutineScope {

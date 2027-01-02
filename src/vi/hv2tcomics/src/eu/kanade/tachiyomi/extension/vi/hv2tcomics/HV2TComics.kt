@@ -78,20 +78,16 @@ abstract class HV2TComics : KeiSource() {
         }
 
         val bytes = response.body.use { it.bytes() }
-        val webp = runCatching {
-            val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Bitmap.CompressFormat.WEBP_LOSSY
-            } else {
-                @Suppress("DEPRECATION")
-                Bitmap.CompressFormat.WEBP
-            }
-            val output = Buffer()
-            ImageDecoder.decode(bytes).compress(format, 90, output.outputStream())
-            output.readByteArray()
-        }.getOrNull()
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
+        val output = Buffer()
+        ImageDecoder.decode(bytes).compress(format, 90, output.outputStream())
 
-        val body = webp?.toResponseBody("image/webp".toMediaType())
-            ?: bytes.toResponseBody(response.body.contentType())
+        val body = output.readByteArray().toResponseBody("image/webp".toMediaType())
         response.newBuilder().body(body).build()
     }
 

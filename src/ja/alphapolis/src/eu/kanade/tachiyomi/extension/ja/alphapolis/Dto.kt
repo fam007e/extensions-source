@@ -25,15 +25,17 @@ class Episode(
     val isLocked: Boolean
         get() = rental?.isFree == false && rental.isOnRental != true
 
-    fun toSChapter(baseUrl: String) = SChapter.create().apply {
-        val mangaUrl = (baseUrl + this@Episode.url).toHttpUrl()
+    fun toSChapter(baseUrl: String): SChapter {
+        val mangaUrl = (baseUrl + url).toHttpUrl()
         val lock = if (isLocked) "🔒 " else ""
-        url = mangaUrl.pathSegments[3]
-        name = lock + mainTitle
-        dateUpload = dateFormat.tryParseDate(upTime)
-        memo = buildJsonObject {
-            put("mangaId", mangaUrl.pathSegments[2].toInt())
-        }
+        return SChapter(
+            url = mangaUrl.pathSegments[3],
+            name = lock + mainTitle,
+            dateUpload = dateFormat.tryParseDate(upTime),
+            memo = buildJsonObject {
+                put("mangaId", mangaUrl.pathSegments[2].toInt())
+            },
+        )
     }
 }
 

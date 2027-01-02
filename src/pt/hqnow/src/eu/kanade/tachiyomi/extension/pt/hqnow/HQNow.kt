@@ -28,11 +28,11 @@ abstract class HQNow : KeiSource() {
         rateLimit(1, 2.seconds)
     }
 
-    private fun genericComicBookFromObject(comicBook: HqNowComicBookDto): SManga = SManga.create().apply {
-        title = comicBook.name
-        url = "/hq/${comicBook.id}/${comicBook.name.toSlug()}"
-        thumbnailUrl = comicBook.cover
-    }
+    private fun genericComicBookFromObject(comicBook: HqNowComicBookDto): SManga = SManga(
+        title = comicBook.name,
+        url = "/hq/${comicBook.id}/${comicBook.name.toSlug()}",
+        thumbnailUrl = comicBook.cover,
+    )
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val query = $$"""
@@ -170,12 +170,12 @@ abstract class HQNow : KeiSource() {
         return SMangaUpdate(manga, chapterList)
     }
 
-    private fun chapterFromObject(chapter: HqNowChapterDto, comicBook: HqNowComicBookDto): SChapter = SChapter.create().apply {
+    private fun chapterFromObject(chapter: HqNowChapterDto, comicBook: HqNowComicBookDto): SChapter = SChapter(
         name = "#" + chapter.number +
-            (if (chapter.name.isNotEmpty()) " - " + chapter.name else "")
+            (if (chapter.name.isNotEmpty()) " - " + chapter.name else ""),
         url = "/hq-reader/${comicBook.id}/${comicBook.name.toSlug()}" +
-            "/chapter/${chapter.id}/page/1"
-    }
+            "/chapter/${chapter.id}/page/1",
+    )
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val chapterId = chapter.url.substringAfter("/chapter/").substringBefore("/")
@@ -214,9 +214,9 @@ abstract class HQNow : KeiSource() {
 
     private fun String.toSlug(): String = Normalizer
         .normalize(this, Normalizer.Form.NFD)
-        .replace("[^\\p{ASCII}]".toRegex(), "")
-        .replace("[^a-zA-Z0-9\\s]+".toRegex(), "").trim()
-        .replace("\\s+".toRegex(), "-")
+        .replace(NON_ASCII_REGEX, "")
+        .replace(NON_ALNUM_SPACE_REGEX, "").trim()
+        .replace(WHITESPACE_REGEX, "-")
         .lowercase(Locale.forLanguageTag("pt-BR"))
 
     private fun String.toStatus(): SManga.Status = when (this) {
@@ -227,5 +227,8 @@ abstract class HQNow : KeiSource() {
 
     companion object {
         private const val GRAPHQL_URL = "https://admin.hq-now.com/graphql"
+        private val NON_ASCII_REGEX = """[^\p{ASCII}]""".toRegex()
+        private val NON_ALNUM_SPACE_REGEX = """[^a-zA-Z0-9\s]+""".toRegex()
+        private val WHITESPACE_REGEX = """\s+""".toRegex()
     }
 }

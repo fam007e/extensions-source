@@ -27,7 +27,7 @@ class ComicListItem(
     val slug: String,
     @SerialName("cover_image") val coverImage: String,
     val status: String,
-    @SerialName("new_until") val newUntil: String? = null,
+    @SerialName("new_until") val newUntil: String?,
     val chapters: List<ChapterDto> = emptyList(),
 )
 
@@ -41,10 +41,10 @@ class ComicDetailDto(
     val slug: String,
     @SerialName("cover_image") val coverImage: String,
     val status: String,
-    val author: String? = null,
-    val translator: String? = null,
-    @SerialName("other_names") val otherNames: String? = null,
-    val description: String? = null,
+    val author: String?,
+    val translator: String?,
+    @SerialName("other_names") val otherNames: String?,
+    val description: String?,
     @SerialName("view_count") val viewCount: Int = 0,
     @SerialName("follower_count") val followerCount: Int = 0,
     val tags: List<TagDto> = emptyList(),
@@ -54,13 +54,13 @@ class ComicDetailDto(
 @Serializable
 class ChapterDto(
     val id: Int,
-    val title: String? = null,
+    val title: String?,
     val slug: String,
     @SerialName("chapter_number") val chapterNumber: Double,
     val price: Int = 0,
     @SerialName("view_count") val viewCount: Int = 0,
-    @SerialName("created_at") val createdAt: String? = null,
-    @SerialName("published_at") val publishedAt: String? = null,
+    @SerialName("created_at") val createdAt: String?,
+    @SerialName("published_at") val publishedAt: String?,
 )
 
 @Serializable
@@ -80,50 +80,50 @@ class TranslatorResponse(
     val data: List<String>,
 )
 
-fun ComicListItem.toSManga(): SManga = SManga.create().apply {
-    url = slug
-    title = this@toSManga.title
-    thumbnailUrl = coverImage
-    status = when (this@toSManga.status) {
+fun ComicListItem.toSManga(): SManga = SManga(
+    url = slug,
+    title = title,
+    thumbnailUrl = coverImage,
+    status = when (status) {
         "ONGOING" -> SManga.Status.ONGOING
         "COMPLETED" -> SManga.Status.COMPLETED
         else -> SManga.Status.ONGOING
-    }
-}
+    },
+)
 
-fun ComicDetailDto.toSManga(): SManga = SManga.create().apply {
-    url = slug
-    title = this@toSManga.title
-    thumbnailUrl = coverImage
-    author = this@toSManga.author
-    genres = tags.map { it.name }
-    description = this@toSManga.description
-    status = when (this@toSManga.status) {
+fun ComicDetailDto.toSManga(): SManga = SManga(
+    url = slug,
+    title = title,
+    thumbnailUrl = coverImage,
+    author = author,
+    genres = tags.map { it.name },
+    description = description,
+    status = when (status) {
         "ONGOING" -> SManga.Status.ONGOING
         "COMPLETED" -> SManga.Status.COMPLETED
         else -> SManga.Status.ONGOING
-    }
-}
+    },
+)
 
-fun ChapterDto.toSChapter(mangaSlug: String): SChapter = SChapter.create().apply {
-    url = "$mangaSlug/$slug"
+fun ChapterDto.toSChapter(mangaSlug: String): SChapter = SChapter(
+    url = "$mangaSlug/$slug",
     name = buildString {
         if (price > 0) append("🔒 ")
-        if (this@toSChapter.chapterNumber == -1.0) {
+        if (chapterNumber == -1.0) {
             append("Oneshot")
         } else {
             append("Chương ")
-            append(this@toSChapter.chapterNumber.toString().removeSuffix(".0"))
+            append(chapterNumber.toString().removeSuffix(".0"))
         }
-        this@toSChapter.title?.takeIf { it.isNotEmpty() }?.let {
+        title?.takeIf { it.isNotEmpty() }?.let {
             append(" - ")
             append(it)
         }
-    }
+    },
     dateUpload = publishedAt?.let(Instant::parseOrNull)?.toEpochMilliseconds()
         ?: createdAt?.let(Instant::parseOrNull)?.toEpochMilliseconds()
-        ?: 0L
-}
+        ?: 0L,
+)
 
 @Serializable
 class FilterData(
