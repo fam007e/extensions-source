@@ -5,6 +5,7 @@ module:core
 keiyoushi.annotation
 keiyoushi.firestore
 keiyoushi.network
+keiyoushi.pdf
 keiyoushi.source
 keiyoushi.source.model
 keiyoushi.utils
