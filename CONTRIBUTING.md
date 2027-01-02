@@ -118,12 +118,14 @@ reference, also published as the [API reference](https://fam007e.github.io/exten
 | Preferences                     | `getPreferences`, `getPreferencesLazy`                                                              | [`utils/Preferences.kt`](core/src/main/kotlin/keiyoushi/utils/Preferences.kt)                         |
 | Run a page in WebView           | `runWebView`, `runWebViewBlocking`, `getLocalStorage`                                               | [`utils/WebView.kt`](core/src/main/kotlin/keiyoushi/utils/WebView.kt)                                 |
 | Turnstile                       | `getTurnstileToken`, `TURNSTILE_AREA`                                                               | [`utils/TurnstileHelper.kt`](core/src/main/kotlin/keiyoushi/utils/TurnstileHelper.kt)                 |
+| Imunify360 WebShield page       | `answerWebShield`                                                                                   | [`network/WebShieldInterceptor.kt`](core/src/main/kotlin/keiyoushi/network/WebShieldInterceptor.kt)   |
 | Hashes, AES, RC4, XOR, CryptoJS | `md5`, `sha256`, `hmacSha256`, `aesCbc`, `aesDecrypt`, `rc4`, `xor`, `cryptoJsDecrypt`, …           | [`utils/Crypto.kt`](core/src/main/kotlin/keiyoushi/utils/Crypto.kt)                                   |
 | XOR-scrambled images            | `XorInterceptor`                                                                                    | [`network/XorInterceptor.kt`](core/src/main/kotlin/keiyoushi/network/XorInterceptor.kt)               |
 | Endian integers                 | `readIntLittleEndian`, `writeIntBigEndian`, …                                                       | [`utils/Binary.kt`](core/src/main/kotlin/keiyoushi/utils/Binary.kt)                                   |
 | zlib / raw DEFLATE              | `inflate`                                                                                           | [`utils/Inflater.kt`](core/src/main/kotlin/keiyoushi/utils/Inflater.kt)                               |
 | JS-compatible seeded random     | `SeedRandom`                                                                                        | [`utils/SeedRandom.kt`](core/src/main/kotlin/keiyoushi/utils/SeedRandom.kt)                           |
 | Pages in a remote ZIP           | `zipDirectory`, `readZipEntry`; in interceptors `dataRange`, `rangeSource`, `readEntry`             | [`zip/`](core/src/main/kotlin/keiyoushi/zip)                                                          |
+| Pages in a PDF                  | `PdfReader`                                                                                         | [`pdf/PdfReader.kt`](core/src/main/kotlin/keiyoushi/pdf/PdfReader.kt)                                 |
 | Public Firestore database       | `Firestore`, `structuredQuery`, `fieldsAs`                                                          | [`firestore/`](core/src/main/kotlin/keiyoushi/firestore)                                              |
 
 - Make every request with the `client` helpers and the `Fetch` matching the site's own request (see
@@ -491,4 +493,5 @@ Build your changes in Android Studio and test them in the app before submitting;
 ### Pull Request checklist
 
 The PR body starts with the checklist from [the PR template](.github/pull_request_template.md). Tick every item
-that applies. A check fails until the testing box is ticked.
+that applies. A PR is moved to draft if the testing box isn't ticked, or if it's AI-assisted and the review box
+isn't ticked. Tick them once they're true, then mark the PR ready for review.

@@ -8,7 +8,8 @@ import android.os.Build
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
 import eu.kanade.tachiyomi.multisrc.mangabox.imagesize.ImageSize
-import eu.kanade.tachiyomi.multisrc.mangabox.imagesize.WebpSizeGetter
+import eu.kanade.tachiyomi.multisrc.mangabox.imagesize.WEBP_HEADER_RANGE
+import eu.kanade.tachiyomi.multisrc.mangabox.imagesize.readWebpSize
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -530,7 +531,7 @@ abstract class MangaBox :
 
         return if (mergeImages == true) {
             coroutineScope {
-                val headers = headersBuilder().set("Range", WebpSizeGetter.RANGE).build()
+                val headers = headersBuilder().set("Range", WEBP_HEADER_RANGE).build()
                 val deferredSizes = imageUrls.map { url ->
                     async {
                         for (attempt in 0..IMAGE_SIZE_RETRIES) {
@@ -547,9 +548,7 @@ abstract class MangaBox :
                                         .fetch(Fetch.IMAGE)
                                         .build(),
                                 )
-                                WebpSizeGetter(response.body.byteStream()).get()?.let {
-                                    return@async it
-                                }
+                                return@async response.body.source().use { it.readWebpSize() }
                             } catch (_: Exception) {}
                         }
                         null

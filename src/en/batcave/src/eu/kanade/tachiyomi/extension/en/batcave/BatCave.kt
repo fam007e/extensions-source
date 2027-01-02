@@ -3,161 +3,69 @@ package eu.kanade.tachiyomi.extension.en.batcave
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
-import keiyoushi.network.Fetch
-import keiyoushi.network.get
-import keiyoushi.network.post
+import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
-import keiyoushi.utils.asJsoup
-import keiyoushi.utils.firstInstanceOrNull
+import keiyoushi.utils.get
+import keiyoushi.utils.getPreferences
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.toJsonElement
-import keiyoushi.utils.toJsonRequestBody
-import keiyoushi.utils.tryParseDate
+import keiyoushi.utils.toJsonString
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.buildJsonObject
-import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.Response
-import org.jsoup.nodes.Document
-import java.time.format.DateTimeFormatter
-import java.util.Calendar
 
 @Source
 abstract class BatCave : KeiSource() {
 
-    // Use client to sync cookies with WebView and intercept the DLE Guard redirect.
-    override fun OkHttpClient.Builder.configureClient() = apply {
-        addInterceptor(DleGuardResolver.interceptor(baseUrl))
+    private val apiUrl get() = baseUrl.replace("://", "://api.")
+
+    override fun OkHttpClient.Builder.configureClient() = rateLimit(3) { it.host == apiUrl.toHttpUrl().host }
+
+    private val api by lazy {
+        // Drop the fixed device of versions up to 1.6.20, so it gets a fresh one
+        AppApi(client, headers, apiUrl, getPreferences { edit().remove("app_device").apply() })
     }
 
-    // ============================== Popular ==============================
-    override suspend fun getPopularMangaList(page: Int): MangasPage {
-        val url = baseUrl.toHttpUrl().newBuilder().apply {
-            addPathSegment("comix")
-            if (page > 1) {
-                addPathSegments("page/$page")
-            }
-            addPathSegment("")
-        }.build()
+    private suspend inline fun <reified P, reified T> call(route: String, payload: P): T = api.post(route, payload.toJsonString()).parseAs<ApiResponse<T>>().data
 
-        val body = FormBody.Builder()
-            .add("dlenewssortby", "rating")
-            .add("dledirection", "desc")
-            .add("set_new_sort", "dle_sort_cat_1")
-            .add("set_direction_sort", "dle_direction_cat_1")
-            .build()
+    override suspend fun getPopularMangaList(page: Int): MangasPage = listing(page, SortFilter())
 
-        return parseSearchMangas(client.post(url, Fetch.DOCUMENT, body))
+    override suspend fun getLatestMangaList(page: Int): MangasPage = listing(page, SortFilter(SortFilter.UPDATED))
+
+    private suspend fun listing(page: Int, sort: SortFilter): MangasPage {
+        val comics = catalog(page, FilterList(sort))
+        if (page == 1 && !comics.hasNextPage) throw Exception(PLACEHOLDERS)
+        return comics
     }
 
-    // ============================== Latest ===============================
-    override suspend fun getLatestMangaList(page: Int): MangasPage {
-        val url = baseUrl.toHttpUrl().newBuilder().apply {
-            if (page > 1) {
-                addPathSegments("page/$page")
-                addPathSegment("")
-            }
-        }.build()
-
-        val document = client.get(url, Fetch.DOCUMENT).asJsoup()
-
-        val entries = document.select("#content-load > .latest.grid-item").mapNotNull { element ->
-            SManga.create().apply {
-                with(element.selectFirst(".latest__title > a")!!) {
-                    if (ownText().isEmpty()) return@mapNotNull null
-                    setUrlWithoutDomain(absUrl("href"))
-                    title = ownText()
-                }
-                thumbnailUrl = posterUrl(this.url)
-            }
-        }
-
-        val hasNextPage = document.selectFirst("li.pagination a[href]") != null
-
-        return MangasPage(entries, hasNextPage)
-    }
-
-    // ============================== Search ===============================
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
         if (query.isNotBlank()) {
-            val url = baseUrl.toHttpUrl().newBuilder().apply {
-                addPathSegment("search")
-                addPathSegment(query)
-                if (page > 1) {
-                    addPathSegment("page")
-                    addPathSegment(page.toString())
-                }
-                addPathSegment("")
-            }.build()
-            return parseSearchMangas(client.get(url, Fetch.DOCUMENT))
+            val results = call<_, ComicList>("search", SearchRequest(query, page, PAGE_SIZE))
+            // Real results have no limit
+            if (results.limit == PAGE_SIZE) throw Exception(PLACEHOLDERS)
+            return results.toMangasPage()
         }
-
-        var filtersApplied = false
-        val filterPath = buildString {
-            filters.firstInstanceOrNull<YearFilter>()?.takeIf { it.addFilterToUrl(this) }?.let { filtersApplied = true }
-            filters.firstInstanceOrNull<PublisherFilter>()?.takeIf { it.addFilterToUrl(this) }?.let { filtersApplied = true }
-            filters.firstInstanceOrNull<GenreFilter>()?.takeIf { it.addFilterToUrl(this) }?.let { filtersApplied = true }
-        }
-
-        val url = baseUrl.toHttpUrl().newBuilder().apply {
-            addPathSegment("ComicList")
-
-            if (filtersApplied) {
-                addPathSegments(filterPath)
-            } else {
-                // Send something to force ComicList
-                addPathSegment("y[from]=1926")
-                addPathSegment("y[to]=${Calendar.getInstance().get(Calendar.YEAR)}")
-            }
-            if (page > 1) {
-                addPathSegments("page/$page")
-            }
-            addPathSegment("")
-        }.build()
-
-        val sort = filters.firstInstanceOrNull<SortFilter>() ?: SortFilter()
-
-        val body = FormBody.Builder()
-            .add("dlenewssortby", sort.getSort())
-            .add("dledirection", sort.getDirection())
-            .add("set_new_sort", "dle_sort_xfilter")
-            .add("set_direction_sort", "dle_direction_xfilter")
-            .build()
-
-        return parseSearchMangas(client.post(url, Fetch.DOCUMENT, body))
+        return catalog(page, filters)
     }
 
-    private fun parseSearchMangas(response: Response): MangasPage {
-        val document = response.asJsoup()
+    private suspend fun catalog(page: Int, filters: FilterList): MangasPage = call<_, ComicList>("catalog", filters.toCatalogRequest(page, PAGE_SIZE)).toMangasPage()
 
-        val entries = document.select("#dle-content > .readed").map { element ->
-            SManga.create().apply {
-                with(element.selectFirst(".readed__title > a")!!) {
-                    setUrlWithoutDomain(absUrl("href"))
-                    title = ownText()
-                }
-                thumbnailUrl = posterUrl(url)
-            }
-        }
-        val hasNextPage = document.selectFirst("div.pagination__pages")
-            ?.children()?.last()?.tagName() == "a"
-
-        return MangasPage(entries, hasNextPage)
+    private fun ComicList.toMangasPage(): MangasPage {
+        // Past the request limit every list is the same 4 or 5 newest comics
+        if (limit != null && limit < MIN_PAGE_SIZE) throw Exception(LIMIT_REACHED)
+        return MangasPage(items.map { it.toSManga() }, hasMore)
     }
-
-    // ============================== Details ==============================
 
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
         if (url.host != baseUrl.toHttpUrl().host) return null
-        url.pathSegments.firstOrNull() ?: return null
-        return parseMangaDetails(client.get(url, Fetch.DOCUMENT).asJsoup())
+        val comicId = COMIC_PATH.matchEntire(url.encodedPath)?.groupValues?.get(1) ?: return null
+        return details(comicId.toInt()).apply { initialized = true }
     }
 
     override suspend fun getMangaUpdate(
@@ -166,153 +74,62 @@ abstract class BatCave : KeiSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val doc = client.get(getMangaUrl(manga), Fetch.DOCUMENT).asJsoup()
-        return SMangaUpdate(parseMangaDetails(doc), parseChapterList(doc))
+        val comicId = getMangaUrl(manga).toHttpUrl().comicId()
+        return SMangaUpdate(
+            manga = { if (fetchDetails) details(comicId) else manga },
+            chapters = { if (fetchChapters) call<_, ChapterList>("title/chapters", ComicRequest(comicId)).toSChapters(comicId) else chapters },
+        )
     }
 
-    private fun parseMangaDetails(doc: Document): SManga = SManga.create().apply {
-        setUrlWithoutDomain(doc.location())
-        title = doc.selectFirst("header.page__header h1")!!.text()
-        thumbnailUrl = doc.selectFirst("div.page__poster img")?.absUrl("src")
+    private suspend fun details(comicId: Int): SManga = call<_, ComicDetails>("title", ComicRequest(comicId)).toSManga()
 
-        description = buildString {
-            doc.getPageListItem("Publisher")?.let {
-                append(it)
-            }
-            doc.getPageListItem("Year")?.let {
-                appendLine(" — $it")
-            }
-            appendLine()
-            append(doc.selectFirst("div.page__text")?.text())
-        }
+    private fun HttpUrl.comicId(): Int = pathSegments[0].substringBefore("-").toInt()
 
-        author = doc.getPageListItem("Writer")
-        artist = doc.getPageListItem("Artist")
-
-        genres = buildList {
-            doc.select("div.page__tags a").mapTo(this) { it.text() }
-            add("Comic")
-        }
-        status = when (doc.selectFirst(".page__list > li:has(> div:contains(Release type))")?.ownText()?.trim()) {
-            "Ongoing" -> SManga.Status.ONGOING
-            "Completed" -> SManga.Status.COMPLETED
-            else -> SManga.Status.UNKNOWN
-        }
-
-        doc.selectFirst(".page__similar-panel.is-active")?.select(".scroller-2 a.poster")?.let { anchor ->
-            memo = buildJsonObject {
-                val similar = anchor.mapNotNull {
-                    val title = it.selectFirst(".poster__title")?.text()?.takeIf { str -> str.isNotBlank() }
-                    val url = it.attr("href").takeIf { str -> str.isNotBlank() }
-                    if (title != null && url != null) RelatedComic(title, url) else null
-                }
-
-                put("similarComics", similar.toJsonElement())
-            }
-        }
-    }
-
-    private fun parseChapterList(document: Document): List<SChapter> {
-        val script = document.selectFirst("script:containsData(window.__DATA__)")?.data()
-            ?: error("Chapter data script not found")
-
-        val data = script
-            .substringAfter("window.__DATA__ = ")
-            .substringBeforeLast(";")
-            .trim()
-            .parseAs<Chapters>()
-
-        return data.chapters.map { chap ->
-            SChapter.create().apply {
-                url = "/reader/${data.comicId}/${chap.id}${data.xhash}"
-                name = chap.title
-                chapterNumber = chap.number
-                dateUpload = dateFormat.tryParseDate(chap.date)
-            }
-        }
-    }
-
-    private val dateFormat = DateTimeFormatter.ofPattern("d.M.yyyy")
-
-    // ============================== Related ==============================
     override val supportsRelatedMangas get() = true
 
-    override suspend fun getRelatedMangaList(manga: SManga): List<SManga> {
-        val related = manga.memo["similarComics"]
+    override suspend fun getRelatedMangaList(manga: SManga): List<SManga> = manga.memo[SIMILAR_COMICS]
+        ?.parseAs<List<Comic>>()?.map { it.toSManga() }.orEmpty()
 
-        return related?.parseAs<List<RelatedComic>>()?.map {
-            SManga.create().apply {
-                title = it.name
-                setUrlWithoutDomain(it.url)
-                thumbnailUrl = posterUrl(url)
-            }
-        } ?: emptyList()
-    }
-
-    // =============================== Pages ===============================
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val (newsId, rawId) = chapter.url.substringAfter("reader/").split("/", limit = 2)
-        val id = intRegex.find(rawId)?.value ?: rawId
-        val body = ChapterRequestBody(
-            newsId = newsId,
-            chapterId = id,
-        ).toJsonRequestBody()
-
-        val response = client.post("$baseUrl/engine/ajax/controller.php?mod=api&action=reader/getChapterData", Fetch.XHR, body)
-        val data = response.parseAs<ChapterApiResponse>().data
-        return data.images.mapIndexed { idx, img ->
-            val imageUrl = if (img.startsWith("http")) img.trim() else baseUrl + img.trim()
-            Page(idx, imageUrl = imageUrl)
-        }
+        val (comicId, chapterId) = getChapterUrl(chapter).toHttpUrl().pathSegments.drop(1).map { it.toInt() }
+        // A device that hasn't opened a comic lately gets covers of other comics as pages after 20 chapters
+        api.post("title", ComicRequest(comicId).toJsonString())
+        val reader = call<_, ReaderData>("reader/chapter", ReaderRequest(comicId, chapterId))
+        // Covers
+        if (reader.pages.any { it.startsWith("$baseUrl/uploads/posts/") }) throw Exception(LIMIT_REACHED)
+        if (reader.prefetchHint == null) throw Exception(PLACEHOLDERS)
+        return reader.pages.mapIndexed { index, url -> Page(index, imageUrl = url) }
     }
 
-    // ============================== Filters ==============================
     override val supportsFilterFetching = true
 
-    override suspend fun fetchFilterData(): JsonElement {
-        val doc = client.get("$baseUrl/comix/", Fetch.DOCUMENT).asJsoup()
-        val script = doc.selectFirst("script:containsData(window.__XFILTER__)")?.data()
-            ?: error("Filter data not found")
-
-        val rawFilters = script
-            .substringAfter("window.__XFILTER__ = ")
-            .substringBeforeLast(";")
-            .trim()
-
-        return rawFilters.parseAs<XFilters>().filterItems.toJsonElement()
-    }
+    override suspend fun fetchFilterData(): JsonElement = call<_, FilterData>("filters", emptyMap<String, String>()).toJsonElement()
 
     override fun getFilterList(data: JsonElement?): FilterList {
-        val filterData = data?.parseAs<XFilterItems>()
-
-        val filters = mutableListOf(
-            Filter.Header("Filters don't work with text search"),
-            Filter.Separator(),
-            SortFilter(),
-            YearFilter(),
+        val fetched = data?.parseAs<FilterData>()
+        return FilterList(
+            listOfNotNull(
+                Filter.Header("Filters don't work with text search"),
+                Filter.Separator(),
+                SortFilter(),
+                StatusFilter(),
+                YearFilter(),
+                WriterFilter(),
+                ArtistFilter(),
+                PublisherText(),
+                fetched?.let { PublisherFilter(it.publishers) },
+                fetched?.let { GenreFilter(it.genres) },
+                fetched?.let { AgeRatingFilter(it.ageRatings) },
+            ),
         )
-
-        val publishers = filterData?.publisher?.values?.map { it.value to it.id } ?: emptyList()
-        val genres = filterData?.genre?.values?.map { it.value to it.id } ?: emptyList()
-
-        if (publishers.isNotEmpty()) {
-            filters.add(PublisherFilter(publishers))
-        }
-        if (genres.isNotEmpty()) {
-            filters.add(GenreFilter(genres))
-        }
-        return FilterList(filters)
     }
 
-    fun Document.getPageListItem(label: String): String? = selectFirst(".page__list > li:has(> div:contains($label))")
-        ?.selectFirst("> a")
-        ?.text()
-        ?.takeIf { it.isNotBlank() }
-
-    // List pages only have 64x96 to 142x212 previews; the full poster is keyed by the comic id.
-    private fun posterUrl(mangaUrl: String) = "$baseUrl/uploads/posts/hd/${mangaUrl.substringAfterLast('/').substringBefore('-')}.webp"
-
     companion object {
-        private val intRegex = Regex("""^\d+""")
+        private val COMIC_PATH = Regex("""/(?:reader/)?(\d+)(?:/\d+|-.+\.html)""")
+        private const val PAGE_SIZE = 24
+        private const val PLACEHOLDERS = "BatCave sent placeholders, check for an extension update"
+
+        // Some IPs get 12 comics a page
+        private const val MIN_PAGE_SIZE = 12
     }
 }
